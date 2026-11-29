@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexShop — Welcome</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #08050f;
+            --bg2: #0d0a18;
+            --surface: #110d1f;
+            --surface2: #16112a;
+            --border: #2a1f4a;
+            --border-hi: #4a2f8a;
+            --purple: #7c3aed;
+            --purple-b: #9d5ff5;
+            --purple-l: #c4b5fd;
+            --purple-dim: rgba(124, 58, 237, 0.15);
+            --purple-glow: rgba(124, 58, 237, 0.4);
+            --violet: #a855f7;
+            --green: #34d399;
+            --green-dim: rgba(52, 211, 153, 0.12);
+            --red: #f87171;
+            --text: #e2d9f3;
+            --dim: #7c6fa0;
+            --muted: #3d2f60;
+            --sans: 'Outfit', sans-serif;
+            --mono: 'Fira Code', monospace;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124, 58, 237, 0.28) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 30% at 20% 90%, rgba(168, 85, 247, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse 30% 40% at 80% 80%, rgba(52, 211, 153, 0.08) 0%, transparent 60%);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(124, 58, 237, 0.18) 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: 0.45;
+        }
+
+        /* Header */
+        .hdr {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: rgba(8, 5, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hdr::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple), var(--violet), transparent);
+        }
+
+        .hdr-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hdr-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 0 20px var(--purple-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .hdr-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .hdr-title span {
+            color: var(--purple-b);
+        }
+
+        .hdr-pill {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .hdr-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logout-btn {
+            font-size: 0.72rem;
+            color: var(--red);
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(248, 113, 113, 0.2);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.85)
+            }
+        }
+
+        /* Main — centered */
+        .main {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem;
+            text-align: center;
+        }
+
+        /* Avatar ring */
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 28px;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 0 50px var(--purple-glow), 0 0 100px rgba(124, 58, 237, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0);
+                opacity: 0
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        /* Greeting */
+        .greeting {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--purple-b);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 4px 16px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            animation: fadeUp 0.5s ease 0.15s both;
+        }
+
+        .greeting-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--purple-b);
+            animation: pulse 1.5s infinite;
+        }
+
+        .welcome-msg {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            animation: fadeUp 0.5s ease 0.25s both;
+        }
+
+        .welcome-msg .name {
+            background: linear-gradient(135deg, var(--purple-b), var(--violet), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-sub {
+            font-size: 0.9rem;
+            color: var(--dim);
+            max-width: 420px;
+            line-height: 1.7;
+            margin: 0 auto 36px;
+            animation: fadeUp 0.5s ease 0.35s both;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Status badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            padding: 10px 22px;
+            border-radius: 30px;
+            margin-bottom: 40px;
+            animation: fadeUp 0.5s ease 0.4s both;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-text {
+            font-size: 0.78rem;
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        /* Action buttons */
+        .actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeUp 0.5s ease 0.5s both;
+        }
+
+        .btn-primary {
+            padding: 13px 28px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            color: #fff;
+            font-family: var(--sans);
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 24px var(--purple-glow);
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 32px rgba(124, 58, 237, 0.6);
+        }
+
+        .btn-outline {
+            padding: 13px 28px;
+            border-radius: 12px;
+            border: 1px solid var(--border-hi);
+            background: var(--purple-dim);
+            color: var(--purple-l);
+            font-family: var(--sans);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .btn-outline:hover {
+            background: rgba(124, 58, 237, 0.25);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* Particle decorations */
+        .deco {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+            opacity: 0.15;
+        }
+
+        .deco-1 {
+            width: 300px;
+            height: 300px;
+            top: -100px;
+            right: -100px;
+            background: var(--purple);
+            filter: blur(80px);
+        }
+
+        .deco-2 {
+            width: 200px;
+            height: 200px;
+            bottom: -60px;
+            left: -60px;
+            background: var(--violet);
+            filter: blur(60px);
+        }
+
+        .deco-3 {
+            width: 150px;
+            height: 150px;
+            bottom: 20%;
+            right: 10%;
+            background: var(--green);
+            filter: blur(50px);
+            opacity: 0.1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="deco deco-1"></div>
+    <div class="deco deco-2"></div>
+    <div class="deco deco-3"></div>
+
+    <header class="hdr">
+        <div class="hdr-left">
+            <div class="hdr-logo">🛒</div>
+            <div class="hdr-title">Nex<span>Shop</span></div>
+            <div class="hdr-pill">Welcome</div>
+        </div>
+        <div class="hdr-right">
+            <a style="font-size:0.72rem;color:var(--purple-l);background:var(--purple-dim);border:1px solid var(--border-hi);padding:5px 14px;border-radius:20px;text-decoration:none;"
+                href="index.html">⚡ Home</a>
+            <button class="logout-btn" onclick="logout()">Sign Out</button>
+            <div class="live-dot"></div>
+        </div>
+    </header>
+
+    <div class="main">
+        <div class="avatar">🧑‍💻</div>
+
+        <div class="greeting">
+            <span class="greeting-dot"></span>
+            Login Successful
+        </div>
+
+        <div class="welcome-msg">
+            Welcome back,<br><span class="name" id="username">there</span>!
+        </div>
+
+        <div class="welcome-sub">
+            You're now signed into NexShop. Head over to the client app to test
+            API scenarios, or open the simulator to manage your mock endpoints.
+        </div>
+
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            <span class="status-text">Authenticated &amp; Connected</span>
+        </div>
+
+        <div class="actions">
+            <a class="btn-primary" href="App.html">⚡ Open NexShop App</a>
+            <a class="btn-outline" href="http://localhost:3000" target="_blank">🛠 Open Simulator</a>
+            <a class="btn-outline" href="analytics.html">📊 Analytics</a>
+            <a class="btn-outline" href="index.html">🏠 Home</a>
+            <a class="btn-outline" href="login.html" onclick="logout(); return false;">🔓 Sign Out</a>
+        </div>
+    </div>
+
+    <script>
+        const name = sessionStorage.getItem('nexshop_username');
+        if (!name) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('username').textContent = name;
+        }
+
+        function logout() {
+            sessionStorage.removeItem('nexshop_username');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>

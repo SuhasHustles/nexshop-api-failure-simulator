@@ -1,0 +1,229 @@
+[
+  {
+    "endpoint": "/api/slow-data",
+    "method": "GET",
+    "responseType": "delay",
+    "statusCode": 200,
+    "delay": 3000,
+    "responseBody": {
+      "message": "Products loaded",
+      "items": [
+        "Shirt",
+        "Shoes",
+        "Watch"
+      ]
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/not-found",
+    "method": "GET",
+    "responseType": "error",
+    "statusCode": 404,
+    "delay": 3000,
+    "responseBody": {
+      "error": "Resource not found"
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/orders",
+    "method": "GET",
+    "responseType": "success",
+    "statusCode": 200,
+    "delay": 3000,
+    "responseBody": {
+      "message": "Orders fetched",
+      "orders": [
+        {
+          "id": 101,
+          "item": "Shirt",
+          "status": "delivered"
+        },
+        {
+          "id": 102,
+          "item": "Shoes",
+          "status": "pending"
+        }
+      ]
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/broken",
+    "method": "POST",
+    "responseType": "error",
+    "statusCode": 500,
+    "delay": 3000,
+    "responseBody": {
+      "error": "Payment gateway failed. Please try again."
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/create-order",
+    "method": "POST",
+    "responseType": "success",
+    "statusCode": 200,
+    "delay": 3000,
+    "responseBody": {
+      "message": "Order created successfully",
+      "orderId": "ORD-2024-001"
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/submit-form",
+    "method": "POST",
+    "responseType": "delay",
+    "statusCode": 200,
+    "delay": 2000,
+    "responseBody": {
+      "message": "Form submitted successfully",
+      "ticket": "TKT-001"
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/secure-data",
+    "method": "POST",
+    "responseType": "error",
+    "statusCode": 401,
+    "delay": 2000,
+    "responseBody": {
+      "error": "Unauthorized. Please login first."
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/update-profile",
+    "method": "PUT",
+    "responseType": "success",
+    "statusCode": 200,
+    "delay": 2000,
+    "responseBody": {
+      "message": "Profile updated successfully",
+      "user": {
+        "name": "Alice Updated",
+        "email": "alice@example.com"
+      }
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/update-order",
+    "method": "PUT",
+    "responseType": "delay",
+    "statusCode": 200,
+    "delay": 2500,
+    "responseBody": {
+      "message": "Order updated successfully",
+      "orderId": "ORD-2024-001"
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/update-failed",
+    "method": "PUT",
+    "responseType": "error",
+    "statusCode": 500,
+    "delay": 2500,
+    "responseBody": {
+      "error": "Update operation failed. Database error."
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/broken",
+    "method": "DELETE",
+    "responseType": "error",
+    "statusCode": 500,
+    "delay": 2500,
+    "responseBody": {
+      "error": "Server crash during delete operation"
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/delete-order",
+    "method": "DELETE",
+    "responseType": "error",
+    "statusCode": 200,
+    "delay": 2500,
+    "responseBody": {
+      "message": "Order deleted successfully",
+      "orderId": "ORD-2024-001"
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/delete-user",
+    "method": "DELETE",
+    "responseType": "delay",
+    "statusCode": 200,
+    "delay": 2000,
+    "responseBody": {
+      "message": "User account deleted successfully"
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/users",
+    "method": "GET",
+    "responseType": "success",
+    "statusCode": 200,
+    "delay": 0,
+    "responseBody": {
+      "message": "Users fetched successfully",
+      "users": [
+        {
+          "id": 1,
+          "name": "Alice"
+        },
+        {
+          "id": 2,
+          "name": "Bob"
+        }
+      ]
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/delete-account",
+    "method": "POST",
+    "responseType": "error",
+    "statusCode": 500,
+    "delay": 2000,
+    "responseBody": {
+      "error": "Server crashed during account deletion. Please contact support."
+    },
+    "customHeaders": {},
+    "enabled": true
+  },
+  {
+    "endpoint": "/api/test",
+    "method": "GET",
+    "responseType": "success",
+    "statusCode": 200,
+    "delay": 1000,
+    "responseBody": {
+      "message": "Success"
+    },
+    "customHeaders": {},
+    "enabled": true
+  }
+]

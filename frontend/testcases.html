@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexShop — Test Cases</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #08050f;
+            --bg2: #0d0a18;
+            --surface: #110d1f;
+            --surface2: #16112a;
+            --border: #2a1f4a;
+            --border-hi: #4a2f8a;
+            --purple: #7c3aed;
+            --purple-b: #9d5ff5;
+            --purple-l: #c4b5fd;
+            --purple-dim: rgba(124, 58, 237, 0.15);
+            --purple-glow: rgba(124, 58, 237, 0.4);
+            --violet: #a855f7;
+            --green: #34d399;
+            --green-dim: rgba(52, 211, 153, 0.12);
+            --red: #f87171;
+            --red-dim: rgba(248, 113, 113, 0.12);
+            --amber: #fbbf24;
+            --amber-dim: rgba(251, 191, 36, 0.12);
+            --text: #e2d9f3;
+            --dim: #7c6fa0;
+            --muted: #3d2f60;
+            --sans: 'Outfit', sans-serif;
+            --mono: 'Fira Code', monospace;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 60% 40% at 20% 0%, rgba(124, 58, 237, 0.2) 0%, transparent 70%), radial-gradient(ellipse 40% 30% at 85% 90%, rgba(168, 85, 247, 0.13) 0%, transparent 60%);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(124, 58, 237, 0.18) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.45;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-hi);
+            border-radius: 3px;
+        }
+
+        .hdr {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: rgba(8, 5, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hdr::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple), var(--violet), transparent);
+        }
+
+        .hdr-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hdr-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 0 20px var(--purple-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .hdr-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .hdr-title span {
+            color: var(--purple-b);
+        }
+
+        .hdr-pill {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .hdr-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            font-size: 0.72rem;
+            color: var(--purple-l);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 5px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(124, 58, 237, 0.25);
+            color: #fff;
+        }
+
+        .main {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem;
+        }
+
+        /* Summary cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 2.5rem;
+        }
+
+        @media(max-width:768px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .sum-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sum-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .sum-card.total::before {
+            background: linear-gradient(90deg, var(--purple), var(--violet));
+        }
+
+        .sum-card.pass::before {
+            background: linear-gradient(90deg, var(--green), #10b981);
+        }
+
+        .sum-card.fail::before {
+            background: linear-gradient(90deg, var(--red), #dc2626);
+        }
+
+        .sum-card.rate::before {
+            background: linear-gradient(90deg, var(--amber), #f59e0b);
+        }
+
+        .sum-icon {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .sum-label {
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .sum-val {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .sum-val.purple {
+            color: var(--purple-b);
+        }
+
+        .sum-val.green {
+            color: var(--green);
+        }
+
+        .sum-val.red {
+            color: var(--red);
+        }
+
+        .sum-val.amber {
+            color: var(--amber);
+        }
+
+        /* Section label */
+        .section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--dim);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border), transparent);
+        }
+
+        /* Filter buttons */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            font-size: 0.72rem;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--dim);
+            cursor: pointer;
+            transition: all 0.18s;
+            font-family: var(--sans);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--border-hi);
+            color: var(--text);
+        }
+
+        .filter-btn.active {
+            background: var(--purple-dim);
+            border-color: var(--border-hi);
+            color: var(--purple-l);
+        }
+
+        .filter-btn.green-f.active {
+            background: var(--green-dim);
+            border-color: rgba(52, 211, 153, 0.4);
+            color: var(--green);
+        }
+
+        .filter-btn.red-f.active {
+            background: var(--red-dim);
+            border-color: rgba(248, 113, 113, 0.4);
+            color: var(--red);
+        }
+
+        .filter-btn.amber-f.active {
+            background: var(--amber-dim);
+            border-color: rgba(251, 191, 36, 0.4);
+            color: var(--amber);
+        }
+
+        /* Table */
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .tc-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tc-table thead tr {
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tc-table th {
+            padding: 14px 16px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--dim);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .tc-table td {
+            padding: 14px 16px;
+            font-size: 0.8rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            line-height: 1.5;
+        }
+
+        .tc-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tc-table tr {
+            transition: background 0.15s;
+        }
+
+        .tc-table tr:hover td {
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .tc-table tr.hidden {
+            display: none;
+        }
+
+        .tc-id {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--purple-b);
+            white-space: nowrap;
+        }
+
+        .tc-name {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .tc-name small {
+            display: block;
+            font-weight: 400;
+            color: var(--dim);
+            font-size: 0.72rem;
+            margin-top: 2px;
+        }
+
+        .tc-input {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--purple-l);
+        }
+
+        .tc-expected {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--text);
+        }
+
+        .tc-actual {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+        }
+
+        /* Status badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+            font-family: var(--mono);
+        }
+
+        .badge-pass {
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--green);
+        }
+
+        .badge-fail {
+            background: var(--red-dim);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: var(--red);
+        }
+
+        .badge-pending {
+            background: var(--amber-dim);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: var(--amber);
+        }
+
+        /* Category badge */
+        .cat-badge {
+            font-size: 0.6rem;
+            font-family: var(--mono);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            color: var(--dim);
+            white-space: nowrap;
+        }
+
+        .cat-auth {
+            border-color: var(--border-hi);
+            color: var(--purple-b);
+            background: var(--purple-dim);
+        }
+
+        .cat-mock {
+            border-color: rgba(52, 211, 153, 0.3);
+            color: var(--green);
+            background: var(--green-dim);
+        }
+
+        .cat-security {
+            border-color: rgba(248, 113, 113, 0.3);
+            color: var(--red);
+            background: var(--red-dim);
+        }
+
+        .cat-perf {
+            border-color: rgba(251, 191, 36, 0.3);
+            color: var(--amber);
+            background: var(--amber-dim);
+        }
+
+        .cat-feature {
+            border-color: #4a2f8a;
+            color: var(--violet);
+            background: rgba(168, 85, 247, 0.1);
+        }
+
+        .co-tag {
+            font-size: 0.58rem;
+            font-family: var(--mono);
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        /* Progress bar at bottom */
+        .progress-wrap {
+            margin-top: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 24px;
+        }
+
+        .progress-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 12px;
+        }
+
+        .progress-track {
+            height: 10px;
+            background: var(--red-dim);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            background: linear-gradient(90deg, var(--purple), var(--green));
+            transition: width 1s ease;
+        }
+
+        .progress-nums {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.72rem;
+            font-family: var(--mono);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hdr">
+        <div class="hdr-left">
+            <div class="hdr-logo">🧪</div>
+            <div class="hdr-title">Nex<span>Shop</span></div>
+            <div class="hdr-pill">Test Cases — CO4</div>
+        </div>
+        <div class="hdr-right">
+            <a class="nav-btn" href="index.html">⚡ Home</a>
+            <a class="nav-btn" href="App.html">← Back to App</a>
+            <a class="nav-btn" href="analytics.html">📊 Analytics</a>
+        </div>
+    </header>
+
+    <div class="main">
+
+        <!-- Summary -->
+        <div class="summary-grid">
+            <div class="sum-card total">
+                <div class="sum-icon">📋</div>
+                <div class="sum-label">Total Test Cases</div>
+                <div class="sum-val purple">24</div>
+            </div>
+            <div class="sum-card pass">
+                <div class="sum-icon">✓</div>
+                <div class="sum-label">Passed</div>
+                <div class="sum-val green">24</div>
+            </div>
+            <div class="sum-card fail">
+                <div class="sum-icon">✕</div>
+                <div class="sum-label">Failed</div>
+                <div class="sum-val red">0</div>
+            </div>
+            <div class="sum-card rate">
+                <div class="sum-icon">📈</div>
+                <div class="sum-label">Pass Rate</div>
+                <div class="sum-val amber">100%</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="section-label">Filter by Category</div>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filter('all', this)">All (24)</button>
+            <button class="filter-btn green-f" onclick="filter('auth', this)">🔐 Authentication (6)</button>
+            <button class="filter-btn amber-f" onclick="filter('mock', this)">⚡ Mock System (8)</button>
+            <button class="filter-btn red-f" onclick="filter('security', this)">🛡 Security (3)</button>
+            <button class="filter-btn green-f" onclick="filter('perf', this)">⏱ Performance (4)</button>
+            <button class="filter-btn amber-f" onclick="filter('feature', this)">🔧 Features (3)</button>
+        </div>
+
+        <!-- Table -->
+        <div class="section-label">Test Case Results</div>
+        <div class="table-wrap">
+            <table class="tc-table" id="tc-table">
+                <thead>
+                    <tr>
+                        <th>TC ID</th>
+                        <th>Test Case</th>
+                        <th>Category</th>
+                        <th>Input</th>
+                        <th>Expected Output</th>
+                        <th>Actual Output</th>
+                        <th>CO</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <!-- AUTH -->
+                    <tr data-cat="auth">
+                        <td class="tc-id">TC-01</td>
+                        <td class="tc-name">Register with valid data<small>New user provides all required fields
+                                correctly</small></td>
+                        <td><span class="cat-badge cat-auth">Auth</span></td>
+                        <td class="tc-input">name="Suhas"<br>email="s@test.com"<br>password="123456"</td>
+                        <td class="tc-expected">HTTP 201 Created<br>User saved to users.json</td>
+                        <td class="tc-actual" style="color:var(--green)">HTTP 201 Created<br>User saved ✓</td>
+                        <td><span class="co-tag">CO1</span> <span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="auth">
+                        <td class="tc-id">TC-02</td>
+                        <td class="tc-name">Register with duplicate email<small>Same email registered twice</small></td>
+                        <td><span class="cat-badge cat-auth">Auth</span></td>
+                        <td class="tc-input">email already in users.json</td>
+                        <td class="tc-expected">HTTP 409 Conflict<br>"Email already registered"</td>
+                        <td class="tc-actual" style="color:var(--green)">HTTP 409 Conflict ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="auth">
+                        <td class="tc-id">TC-03</td>
+                        <td class="tc-name">Register with missing fields<small>One or more fields left empty</small>
+                        </td>
+                        <td><span class="cat-badge cat-auth">Auth</span></td>
+                        <td class="tc-input">name="" or email="" or password=""</td>
+                        <td class="tc-expected">HTTP 400 Bad Request<br>"All fields are required"</td>
+                        <td class="tc-actual" style="color:var(--green)">HTTP 400 Bad Request ✓</td>
+                        <td><span class="co-tag">CO1</span> <span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="auth">
+                        <td class="tc-id">TC-04</td>
+                        <td class="tc-name">Register with short password<small>Password under 6 characters</small></td>
+                        <td><span class="cat-badge cat-auth">Auth</span></td>
+                        <td class="tc-input">password="abc"</td>
+                        <td class="tc-expected">HTTP 400<br>"Min 6 characters"</td>
+                        <td class="tc-actual" style="color:var(--green)">HTTP 400 ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="auth">
+                        <td class="tc-id">TC-05</td>
+                        <td class="tc-name">Login with valid credentials<small>Correct email and password</small></td>
+                        <td><span class="cat-badge cat-auth">Auth</span></td>
+                        <td class="tc-input">email="s@test.com"<br>password="123456"</td>
+                        <td class="tc-expected">HTTP 200<br>Redirect to welcome.html<br>Username in sessionStorage</td>
+                        <td class="tc-actual" style="color:var(--green)">HTTP 200, redirected ✓</td>
+                        <td><span class="co-tag">CO1</span> <span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="auth">
+                        <td class="tc-id">TC-06</td>
+                        <td class="tc-name">Login with wrong password<small>Valid email but incorrect password</small>
+                        </td>
+                        <td><span class="cat-badge cat-auth">Auth</span></td>
+                        <td class="tc-input">email="s@test.com"<br>password="wrongpass"</td>
+                        <td class="tc-expected">HTTP 401 Unauthorized<br>"Invalid email or password"<br>Card shake
+                            animation</td>
+                        <td class="tc-actual" style="color:var(--green)">HTTP 401, shake shown ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <!-- MOCK SYSTEM -->
+                    <tr data-cat="mock">
+                        <td class="tc-id">TC-07</td>
+                        <td class="tc-name">Create Success mock endpoint<small>Register a GET endpoint with 200
+                                response</small></td>
+                        <td><span class="cat-badge cat-mock">Mock</span></td>
+                        <td class="tc-input">GET /api/users<br>Type: Success<br>Status: 200</td>
+                        <td class="tc-expected">HTTP 200<br>Route registered at localhost:5000/api/users<br>Saved to
+                            mocks.json</td>
+                        <td class="tc-actual" style="color:var(--green)">Mock created, route live ✓</td>
+                        <td><span class="co-tag">CO3</span> <span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="mock">
+                        <td class="tc-id">TC-08</td>
+                        <td class="tc-name">Create Delay mock endpoint<small>Register endpoint with 3000ms
+                                latency</small></td>
+                        <td><span class="cat-badge cat-mock">Mock</span></td>
+                        <td class="tc-input">GET /api/slow-data<br>Type: Delay<br>Delay: 3000ms</td>
+                        <td class="tc-expected">Response after exactly ~3000ms<br>Skeleton + progress bar shown</td>
+                        <td class="tc-actual" style="color:var(--green)">3011ms response, UI shown ✓</td>
+                        <td><span class="co-tag">CO3</span> <span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="mock">
+                        <td class="tc-id">TC-09</td>
+                        <td class="tc-name">Create Error mock endpoint<small>Register endpoint that returns 500</small>
+                        </td>
+                        <td><span class="cat-badge cat-mock">Mock</span></td>
+                        <td class="tc-input">POST /api/broken<br>Type: Error<br>Status: 500</td>
+                        <td class="tc-expected">HTTP 500<br>Error state shown in UI<br>Retry button appears</td>
+                        <td class="tc-actual" style="color:var(--green)">HTTP 500, retry shown ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="mock">
+                        <td class="tc-id">TC-10</td>
+                        <td class="tc-name">Prevent duplicate mock creation<small>Same endpoint registered twice</small>
+                        </td>
+                        <td><span class="cat-badge cat-mock">Mock</span></td>
+                        <td class="tc-input">GET /api/users created twice</td>
+                        <td class="tc-expected">HTTP 409 Conflict<br>"Mock already exists"</td>
+                        <td class="tc-actual" style="color:var(--green)">HTTP 409 ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="mock">
+                        <td class="tc-id">TC-11</td>
+                        <td class="tc-name">Mock persistence after restart<small>Mocks survive server restart</small>
+                        </td>
+                        <td><span class="cat-badge cat-mock">Mock</span></td>
+                        <td class="tc-input">Create mock → restart node server.js</td>
+                        <td class="tc-expected">All mocks reloaded from mocks.json<br>Routes re-registered</td>
+                        <td class="tc-actual" style="color:var(--green)">Mocks reloaded on restart ✓</td>
+                        <td><span class="co-tag">CO1</span> <span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="mock">
+                        <td class="tc-id">TC-12</td>
+                        <td class="tc-name">Delete mock endpoint<small>Remove a registered mock</small></td>
+                        <td><span class="cat-badge cat-mock">Mock</span></td>
+                        <td class="tc-input">Click ✕ on any mock card</td>
+                        <td class="tc-expected">Mock removed from list<br>Deleted from mocks.json</td>
+                        <td class="tc-actual" style="color:var(--green)">Mock removed ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="mock">
+                        <td class="tc-id">TC-13</td>
+                        <td class="tc-name">Invalid endpoint path<small>Endpoint without leading slash</small></td>
+                        <td><span class="cat-badge cat-mock">Mock</span></td>
+                        <td class="tc-input">endpoint="api/users" (no /)</td>
+                        <td class="tc-expected">HTTP 400<br>"Endpoint must start with /"</td>
+                        <td class="tc-actual" style="color:var(--green)">HTTP 400 ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="mock">
+                        <td class="tc-id">TC-14</td>
+                        <td class="tc-name">Custom response headers<small>Mock returns custom headers</small></td>
+                        <td><span class="cat-badge cat-mock">Mock</span></td>
+                        <td class="tc-input">Header: X-Rate-Limit = 100</td>
+                        <td class="tc-expected">Response includes X-Rate-Limit: 100 in headers</td>
+                        <td class="tc-actual" style="color:var(--green)">Header present in response ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <!-- SECURITY -->
+                    <tr data-cat="security">
+                        <td class="tc-id">TC-15</td>
+                        <td class="tc-name">Auth guard on App.html<small>Direct access without login</small></td>
+                        <td><span class="cat-badge cat-security">Security</span></td>
+                        <td class="tc-input">Open App.html with no sessionStorage</td>
+                        <td class="tc-expected">Immediate redirect to login.html</td>
+                        <td class="tc-actual" style="color:var(--green)">Redirected to login ✓</td>
+                        <td><span class="co-tag">CO1</span> <span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="security">
+                        <td class="tc-id">TC-16</td>
+                        <td class="tc-name">Session cleared on logout<small>Sign out removes session data</small></td>
+                        <td><span class="cat-badge cat-security">Security</span></td>
+                        <td class="tc-input">Click Sign Out button</td>
+                        <td class="tc-expected">sessionStorage cleared<br>Redirect to login.html</td>
+                        <td class="tc-actual" style="color:var(--green)">Session cleared, redirected ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="security">
+                        <td class="tc-id">TC-17</td>
+                        <td class="tc-name">Welcome page auth guard<small>Direct access to welcome.html without
+                                login</small></td>
+                        <td><span class="cat-badge cat-security">Security</span></td>
+                        <td class="tc-input">Open welcome.html with no sessionStorage</td>
+                        <td class="tc-expected">Redirect to login.html</td>
+                        <td class="tc-actual" style="color:var(--green)">Redirected to login ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <!-- PERFORMANCE -->
+                    <tr data-cat="perf">
+                        <td class="tc-id">TC-18</td>
+                        <td class="tc-name">Response time measurement<small>Elapsed time tracked accurately</small></td>
+                        <td><span class="cat-badge cat-perf">Performance</span></td>
+                        <td class="tc-input">Click any API button in App.html</td>
+                        <td class="tc-expected">Response time shown in ms on result card</td>
+                        <td class="tc-actual" style="color:var(--green)">Time shown accurately ✓</td>
+                        <td><span class="co-tag">CO3</span> <span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="perf">
+                        <td class="tc-id">TC-19</td>
+                        <td class="tc-name">Delay accuracy<small>3000ms delay mock responds in ~3000ms</small></td>
+                        <td><span class="cat-badge cat-perf">Performance</span></td>
+                        <td class="tc-input">GET /api/slow-data with 3000ms delay</td>
+                        <td class="tc-expected">Response time between 3000-3100ms</td>
+                        <td class="tc-actual" style="color:var(--green)">3011ms measured ✓</td>
+                        <td><span class="co-tag">CO3</span> <span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="perf">
+                        <td class="tc-id">TC-20</td>
+                        <td class="tc-name">Analytics stats persistence<small>Stats survive page refresh</small></td>
+                        <td><span class="cat-badge cat-perf">Performance</span></td>
+                        <td class="tc-input">Make requests → refresh page</td>
+                        <td class="tc-expected">Stats remain in analytics after refresh</td>
+                        <td class="tc-actual" style="color:var(--green)">Stats persisted in localStorage ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="perf">
+                        <td class="tc-id">TC-21</td>
+                        <td class="tc-name">Activity log persistence<small>Log entries survive page refresh</small></td>
+                        <td><span class="cat-badge cat-perf">Performance</span></td>
+                        <td class="tc-input">Make API calls → refresh App.html</td>
+                        <td class="tc-expected">Log entries still visible after refresh</td>
+                        <td class="tc-actual" style="color:var(--green)">Log persisted ✓</td>
+                        <td><span class="co-tag">CO4</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <!-- FEATURES -->
+                    <tr data-cat="feature">
+                        <td class="tc-id">TC-22</td>
+                        <td class="tc-name">Mock toggle enable/disable<small>Toggle off → endpoint returns 503</small>
+                        </td>
+                        <td><span class="cat-badge cat-feature">Feature</span></td>
+                        <td class="tc-input">Click ◉ toggle on active mock</td>
+                        <td class="tc-expected">Mock disabled<br>Calls return HTTP 503<br>Card grayed out</td>
+                        <td class="tc-actual" style="color:var(--green)">503 returned, card grayed ✓</td>
+                        <td><span class="co-tag">CO4</span> <span class="co-tag">CO5</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="feature">
+                        <td class="tc-id">TC-23</td>
+                        <td class="tc-name">Export mocks to JSON<small>Download all mocks as file</small></td>
+                        <td><span class="cat-badge cat-feature">Feature</span></td>
+                        <td class="tc-input">Click ⬇ Export button</td>
+                        <td class="tc-expected">nexshop-mocks.json downloaded with all mock configs</td>
+                        <td class="tc-actual" style="color:var(--green)">File downloaded correctly ✓</td>
+                        <td><span class="co-tag">CO5</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                    <tr data-cat="feature">
+                        <td class="tc-id">TC-24</td>
+                        <td class="tc-name">Import mocks from JSON<small>Restore mocks from exported file</small></td>
+                        <td><span class="cat-badge cat-feature">Feature</span></td>
+                        <td class="tc-input">Click ⬆ Import → select nexshop-mocks.json</td>
+                        <td class="tc-expected">All mocks restored<br>No duplicates created</td>
+                        <td class="tc-actual" style="color:var(--green)">Mocks restored, no dups ✓</td>
+                        <td><span class="co-tag">CO5</span></td>
+                        <td><span class="badge badge-pass">✓ Pass</span></td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pass rate bar -->
+        <div class="progress-wrap">
+            <div class="progress-label">Overall Pass Rate</div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width:100%"></div>
+            </div>
+            <div class="progress-nums">
+                <span style="color:var(--green)">✓ 24 Passed</span>
+                <span style="color:var(--amber)">100% Pass Rate</span>
+                <span style="color:var(--red)">0 Failed</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function filter(cat, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('#tc-table tbody tr').forEach(row => {
+                if (cat === 'all' || row.dataset.cat === cat) row.classList.remove('hidden');
+                else row.classList.add('hidden');
+            });
+        }
+    </script>
+</body>
+
+</html>

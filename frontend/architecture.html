@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexShop — Architecture</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #08050f;
+            --bg2: #0d0a18;
+            --surface: #110d1f;
+            --surface2: #16112a;
+            --border: #2a1f4a;
+            --border-hi: #4a2f8a;
+            --purple: #7c3aed;
+            --purple-b: #9d5ff5;
+            --purple-l: #c4b5fd;
+            --purple-dim: rgba(124, 58, 237, 0.15);
+            --purple-glow: rgba(124, 58, 237, 0.4);
+            --violet: #a855f7;
+            --green: #34d399;
+            --green-dim: rgba(52, 211, 153, 0.12);
+            --red: #f87171;
+            --red-dim: rgba(248, 113, 113, 0.12);
+            --amber: #fbbf24;
+            --amber-dim: rgba(251, 191, 36, 0.12);
+            --text: #e2d9f3;
+            --dim: #7c6fa0;
+            --muted: #3d2f60;
+            --sans: 'Outfit', sans-serif;
+            --mono: 'Fira Code', monospace;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 60% 40% at 20% 0%, rgba(124, 58, 237, 0.2) 0%, transparent 70%), radial-gradient(ellipse 40% 30% at 85% 90%, rgba(168, 85, 247, 0.13) 0%, transparent 60%);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(124, 58, 237, 0.18) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.45;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-hi);
+            border-radius: 3px;
+        }
+
+        .hdr {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: rgba(8, 5, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hdr::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple), var(--violet), transparent);
+        }
+
+        .hdr-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hdr-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 0 20px var(--purple-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .hdr-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .hdr-title span {
+            color: var(--purple-b);
+        }
+
+        .hdr-pill {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .hdr-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            font-size: 0.72rem;
+            color: var(--purple-l);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 5px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(124, 58, 237, 0.25);
+            color: #fff;
+        }
+
+        .main {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem;
+        }
+
+        .section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--dim);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            margin-top: 2.5rem;
+        }
+
+        .section-label:first-child {
+            margin-top: 0;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border), transparent);
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-head {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-head-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .panel-head-co {
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            color: var(--purple-b);
+            margin-left: auto;
+        }
+
+        .panel-body {
+            padding: 28px;
+        }
+
+        /* 3-tier architecture */
+        .arch-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+
+        .arch-tier {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            width: 100%;
+        }
+
+        .arch-box {
+            background: var(--bg2);
+            border: 1px solid var(--border-hi);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .arch-box:hover {
+            border-color: var(--purple);
+            box-shadow: 0 0 20px var(--purple-dim);
+            transform: translateY(-2px);
+        }
+
+        .arch-box-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .arch-box-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .arch-box-sub {
+            font-size: 0.65rem;
+            color: var(--dim);
+            font-family: var(--mono);
+            line-height: 1.5;
+        }
+
+        .arch-box.green {
+            border-color: rgba(52, 211, 153, 0.4);
+            background: var(--green-dim);
+        }
+
+        .arch-box.purple {
+            border-color: var(--border-hi);
+            background: var(--purple-dim);
+        }
+
+        .arch-box.amber {
+            border-color: rgba(251, 191, 36, 0.4);
+            background: var(--amber-dim);
+        }
+
+        .arch-box.red {
+            border-color: rgba(248, 113, 113, 0.4);
+            background: var(--red-dim);
+        }
+
+        .arch-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 0;
+            gap: 4px;
+        }
+
+        .arch-arrow-line {
+            width: 2px;
+            height: 28px;
+            background: linear-gradient(180deg, var(--border-hi), var(--purple));
+        }
+
+        .arch-arrow-head {
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid var(--purple);
+        }
+
+        .arch-arrow-label {
+            font-size: 0.6rem;
+            font-family: var(--mono);
+            color: var(--dim);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .arch-tier-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--purple-b);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        /* Use case diagram */
+        .usecase-grid {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .actor-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actor-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--purple-dim);
+            border: 2px solid var(--border-hi);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .actor-name {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--purple-l);
+        }
+
+        .actor-line {
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(180deg, var(--border-hi), transparent);
+        }
+
+        .usecase-system {
+            background: var(--bg2);
+            border: 2px solid var(--border-hi);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .system-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--dim);
+            text-align: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .usecase-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .usecase-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            transition: all 0.18s;
+        }
+
+        .usecase-item:hover {
+            border-color: var(--border-hi);
+        }
+
+        .usecase-oval {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text);
+            flex: 1;
+        }
+
+        .usecase-tag {
+            font-size: 0.6rem;
+            font-family: var(--mono);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .tag-user {
+            background: var(--green-dim);
+            color: var(--green);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .tag-dev {
+            background: var(--purple-dim);
+            color: var(--purple-b);
+            border: 1px solid var(--border-hi);
+        }
+
+        .tag-both {
+            background: var(--amber-dim);
+            color: var(--amber);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        /* Sequence diagram */
+        .seq-diagram {
+            overflow-x: auto;
+        }
+
+        .seq-actors {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 0;
+        }
+
+        .seq-actor {
+            text-align: center;
+        }
+
+        .seq-actor-box {
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            border-radius: 8px;
+            padding: 8px 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--purple-l);
+            margin-bottom: 0;
+        }
+
+        .seq-lifeline-wrap {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            position: relative;
+            min-height: 380px;
+        }
+
+        .seq-lifeline {
+            display: flex;
+            justify-content: center;
+            padding-top: 0;
+        }
+
+        .seq-lifeline-line {
+            width: 2px;
+            background: repeating-linear-gradient(180deg, var(--border-hi) 0px, var(--border-hi) 8px, transparent 8px, transparent 14px);
+            height: 100%;
+        }
+
+        .seq-messages {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 10px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .seq-msg {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            position: relative;
+        }
+
+        .seq-msg-label {
+            position: absolute;
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 2px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+            left: 50%;
+            transform: translateX(-50%);
+            top: -10px;
+            z-index: 2;
+        }
+
+        .seq-arrow {
+            height: 2px;
+            background: var(--purple-b);
+            flex: 1;
+            position: relative;
+        }
+
+        .seq-arrow::after {
+            content: '';
+            position: absolute;
+            right: -1px;
+            top: -4px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid var(--purple-b);
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+        }
+
+        .seq-arrow.ret {
+            background: var(--green);
+        }
+
+        .seq-arrow.ret::after {
+            border-left-color: var(--green);
+        }
+
+        .seq-arrow.err {
+            background: var(--red);
+        }
+
+        .seq-arrow.err::after {
+            border-left-color: var(--red);
+        }
+
+        /* Component diagram */
+        .comp-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media(max-width:768px) {
+            .comp-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comp-box {
+            background: var(--bg2);
+            border: 1px solid var(--border-hi);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .comp-box-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comp-box-icon {
+            font-size: 1.1rem;
+        }
+
+        .comp-box-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .comp-box-type {
+            font-size: 0.6rem;
+            font-family: var(--mono);
+            color: var(--dim);
+            margin-left: auto;
+        }
+
+        .comp-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .comp-list li {
+            font-size: 0.72rem;
+            color: var(--dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .comp-list li::before {
+            content: '›';
+            color: var(--purple-b);
+            font-weight: 700;
+        }
+
+        .comp-connects {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            color: var(--muted);
+        }
+
+        .comp-connects b {
+            color: var(--purple-b);
+        }
+
+        /* Tech stack */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .tech-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            transition: all 0.18s;
+        }
+
+        .tech-card:hover {
+            border-color: var(--border-hi);
+            transform: translateY(-2px);
+        }
+
+        .tech-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .tech-name {
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .tech-role {
+            font-size: 0.62rem;
+            color: var(--dim);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hdr">
+        <div class="hdr-left">
+            <div class="hdr-logo">🏗</div>
+            <div class="hdr-title">Nex<span>Shop</span></div>
+            <div class="hdr-pill">Architecture — CO2</div>
+        </div>
+        <div class="hdr-right">
+            <a class="nav-btn" href="index.html">⚡ Home</a>
+            <a class="nav-btn" href="App.html">← Back to App</a>
+            <a class="nav-btn" href="testcases.html">🧪 Test Cases</a>
+        </div>
+    </header>
+
+    <div class="main">
+
+        <!-- 3-Tier Architecture -->
+        <div class="section-label">1. System Architecture — 3-Tier Model</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Three-Tier Architecture Diagram</div>
+                <div class="panel-head-co">CO2 — Architectural Design</div>
+            </div>
+            <div class="panel-body">
+                <div class="arch-diagram">
+
+                    <div style="text-align:center; margin-bottom:12px"><span class="arch-tier-label">Tier 1 —
+                            Presentation Layer</span></div>
+                    <div class="arch-tier">
+                        <div class="arch-box green">
+                            <div class="arch-box-icon">📝</div>
+                            <div class="arch-box-title">register.html</div>
+                            <div class="arch-box-sub">User registration form</div>
+                        </div>
+                        <div class="arch-box green">
+                            <div class="arch-box-icon">🔐</div>
+                            <div class="arch-box-title">login.html</div>
+                            <div class="arch-box-sub">Authentication form</div>
+                        </div>
+                        <div class="arch-box green">
+                            <div class="arch-box-icon">👋</div>
+                            <div class="arch-box-title">welcome.html</div>
+                            <div class="arch-box-sub">Post-login landing</div>
+                        </div>
+                        <div class="arch-box green">
+                            <div class="arch-box-icon">🛒</div>
+                            <div class="arch-box-title">App.html</div>
+                            <div class="arch-box-sub">NexShop client app</div>
+                        </div>
+                        <div class="arch-box green">
+                            <div class="arch-box-icon">📊</div>
+                            <div class="arch-box-title">analytics.html</div>
+                            <div class="arch-box-sub">Request analytics</div>
+                        </div>
+                    </div>
+
+                    <div class="arch-arrow">
+                        <div class="arch-arrow-line"></div>
+                        <div class="arch-arrow-label">HTTP REST API calls (fetch / axios)</div>
+                        <div class="arch-arrow-head"></div>
+                    </div>
+
+                    <div style="text-align:center; margin-bottom:12px"><span class="arch-tier-label">Tier 2 —
+                            Application Layer</span></div>
+                    <div class="arch-tier"
+                        style="grid-template-columns: repeat(2,1fr); max-width: 600px; margin: 0 auto;">
+                        <div class="arch-box purple">
+                            <div class="arch-box-icon">⚡</div>
+                            <div class="arch-box-title">React Simulator</div>
+                            <div class="arch-box-sub">localhost:3000<br>Mock management UI</div>
+                        </div>
+                        <div class="arch-box purple">
+                            <div class="arch-box-icon">🖥</div>
+                            <div class="arch-box-title">Express Server</div>
+                            <div class="arch-box-sub">localhost:5000<br>Node.js + Express.js</div>
+                        </div>
+                    </div>
+
+                    <div class="arch-arrow">
+                        <div class="arch-arrow-line"></div>
+                        <div class="arch-arrow-label">fs.readFileSync / fs.writeFileSync</div>
+                        <div class="arch-arrow-head"></div>
+                    </div>
+
+                    <div style="text-align:center; margin-bottom:12px"><span class="arch-tier-label">Tier 3 — Data
+                            Layer</span></div>
+                    <div class="arch-tier"
+                        style="grid-template-columns: repeat(2,1fr); max-width: 400px; margin: 0 auto;">
+                        <div class="arch-box amber">
+                            <div class="arch-box-icon">📁</div>
+                            <div class="arch-box-title">mocks.json</div>
+                            <div class="arch-box-sub">Mock API configurations</div>
+                        </div>
+                        <div class="arch-box amber">
+                            <div class="arch-box-icon">👥</div>
+                            <div class="arch-box-title">users.json</div>
+                            <div class="arch-box-sub">Registered user accounts</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Use Case Diagram -->
+        <div class="section-label">2. UML Use Case Diagram</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Use Case Diagram — Actors and Use Cases</div>
+                <div class="panel-head-co">CO2 — UML Design</div>
+            </div>
+            <div class="panel-body">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+
+                    <div>
+                        <div
+                            style="text-align:center; margin-bottom:20px; font-size:0.72rem; font-weight:700; color:var(--green);">
+                            👤 End User (Tester)</div>
+                        <div class="usecase-system">
+                            <div class="system-label">NexShop System</div>
+                            <div class="usecase-list">
+                                <div class="usecase-item"><span class="usecase-oval">Register Account</span><span
+                                        class="usecase-tag tag-user">User</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Login to System</span><span
+                                        class="usecase-tag tag-user">User</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">View Welcome Page</span><span
+                                        class="usecase-tag tag-user">User</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Test API Scenarios</span><span
+                                        class="usecase-tag tag-user">User</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">View Activity Log</span><span
+                                        class="usecase-tag tag-user">User</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">View Analytics</span><span
+                                        class="usecase-tag tag-both">Both</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Logout</span><span
+                                        class="usecase-tag tag-user">User</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div
+                            style="text-align:center; margin-bottom:20px; font-size:0.72rem; font-weight:700; color:var(--purple-b);">
+                            🛠 Developer</div>
+                        <div class="usecase-system">
+                            <div class="system-label">Simulator System</div>
+                            <div class="usecase-list">
+                                <div class="usecase-item"><span class="usecase-oval">Create Mock Endpoint</span><span
+                                        class="usecase-tag tag-dev">Dev</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Set Response Type</span><span
+                                        class="usecase-tag tag-dev">Dev</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Configure Delay</span><span
+                                        class="usecase-tag tag-dev">Dev</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Add Custom Headers</span><span
+                                        class="usecase-tag tag-dev">Dev</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Toggle Enable/Disable</span><span
+                                        class="usecase-tag tag-dev">Dev</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Export Mock Config</span><span
+                                        class="usecase-tag tag-both">Both</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Import Mock Config</span><span
+                                        class="usecase-tag tag-both">Both</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Test Mock Endpoint</span><span
+                                        class="usecase-tag tag-dev">Dev</span></div>
+                                <div class="usecase-item"><span class="usecase-oval">Delete Mock</span><span
+                                        class="usecase-tag tag-dev">Dev</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Sequence Diagram -->
+        <div class="section-label">3. UML Sequence Diagram — Login Flow</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Sequence Diagram — User Login & API Test Flow</div>
+                <div class="panel-head-co">CO2 — UML Design</div>
+            </div>
+            <div class="panel-body">
+                <div style="display:grid; grid-template-columns: repeat(5,1fr); gap:8px; margin-bottom:4px;">
+                    <div
+                        style="text-align:center; background:var(--purple-dim); border:1px solid var(--border-hi); border-radius:8px; padding:8px; font-size:0.7rem; font-weight:700; color:var(--purple-l);">
+                        👤 User</div>
+                    <div
+                        style="text-align:center; background:var(--green-dim); border:1px solid rgba(52,211,153,0.3); border-radius:8px; padding:8px; font-size:0.7rem; font-weight:700; color:var(--green);">
+                        login.html</div>
+                    <div
+                        style="text-align:center; background:var(--amber-dim); border:1px solid rgba(251,191,36,0.3); border-radius:8px; padding:8px; font-size:0.7rem; font-weight:700; color:var(--amber);">
+                        server.js</div>
+                    <div
+                        style="text-align:center; background:var(--red-dim); border:1px solid rgba(248,113,113,0.3); border-radius:8px; padding:8px; font-size:0.7rem; font-weight:700; color:var(--red);">
+                        users.json</div>
+                    <div
+                        style="text-align:center; background:var(--purple-dim); border:1px solid var(--border-hi); border-radius:8px; padding:8px; font-size:0.7rem; font-weight:700; color:var(--purple-l);">
+                        App.html</div>
+                </div>
+
+                <!-- Sequence steps as styled rows -->
+                <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+                    <div style="display:grid; grid-template-columns: 100px 1fr; gap:12px; align-items:center;">
+                        <div style="font-size:0.6rem; font-family:var(--mono); color:var(--muted); text-align:right;">
+                            Step 1</div>
+                        <div
+                            style="background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:0.72rem; color:var(--text);">
+                            <b style="color:var(--purple-l)">User → login.html:</b> Enters email + password, clicks Sign
+                            In
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr; gap:12px; align-items:center;">
+                        <div style="font-size:0.6rem; font-family:var(--mono); color:var(--muted); text-align:right;">
+                            Step 2</div>
+                        <div
+                            style="background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:0.72rem; color:var(--text);">
+                            <b style="color:var(--green)">login.html → server.js:</b> POST /api/login { email, password
+                            }
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr; gap:12px; align-items:center;">
+                        <div style="font-size:0.6rem; font-family:var(--mono); color:var(--muted); text-align:right;">
+                            Step 3</div>
+                        <div
+                            style="background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:0.72rem; color:var(--text);">
+                            <b style="color:var(--amber)">server.js → users.json:</b> fs.readFileSync() — load all users
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr; gap:12px; align-items:center;">
+                        <div style="font-size:0.6rem; font-family:var(--mono); color:var(--muted); text-align:right;">
+                            Step 4</div>
+                        <div
+                            style="background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:0.72rem; color:var(--text);">
+                            <b style="color:var(--amber)">server.js:</b> users.find(email + password match) — validate
+                            credentials
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr; gap:12px; align-items:center;">
+                        <div style="font-size:0.6rem; font-family:var(--mono); color:var(--muted); text-align:right;">
+                            Step 5a ✓</div>
+                        <div
+                            style="background:var(--green-dim); border:1px solid rgba(52,211,153,0.3); border-radius:8px; padding:10px 14px; font-size:0.72rem; color:var(--green);">
+                            <b>server.js → login.html:</b> HTTP 200 { user: { name, email, id } }
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr; gap:12px; align-items:center;">
+                        <div style="font-size:0.6rem; font-family:var(--mono); color:var(--muted); text-align:right;">
+                            Step 5b ✕</div>
+                        <div
+                            style="background:var(--red-dim); border:1px solid rgba(248,113,113,0.3); border-radius:8px; padding:10px 14px; font-size:0.72rem; color:var(--red);">
+                            <b>server.js → login.html:</b> HTTP 401 { error: "Invalid email or password" } + shake
+                            animation
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr; gap:12px; align-items:center;">
+                        <div style="font-size:0.6rem; font-family:var(--mono); color:var(--muted); text-align:right;">
+                            Step 6</div>
+                        <div
+                            style="background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:0.72rem; color:var(--text);">
+                            <b style="color:var(--purple-l)">login.html:</b> sessionStorage.setItem('nexshop_username',
+                            name) → redirect welcome.html
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr; gap:12px; align-items:center;">
+                        <div style="font-size:0.6rem; font-family:var(--mono); color:var(--muted); text-align:right;">
+                            Step 7</div>
+                        <div
+                            style="background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:0.72rem; color:var(--text);">
+                            <b style="color:var(--purple-l)">User → App.html:</b> Click "Open NexShop App" → App.html
+                            checks sessionStorage
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr; gap:12px; align-items:center;">
+                        <div style="font-size:0.6rem; font-family:var(--mono); color:var(--muted); text-align:right;">
+                            Step 8</div>
+                        <div
+                            style="background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; font-size:0.72rem; color:var(--text);">
+                            <b style="color:var(--purple-l)">App.html → server.js:</b> GET/POST to mock endpoint →
+                            receives configured response
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Component Diagram -->
+        <div class="section-label">4. Component Diagram</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Component Responsibilities</div>
+                <div class="panel-head-co">CO2 — Design Patterns</div>
+            </div>
+            <div class="panel-body">
+                <div class="comp-grid">
+                    <div class="comp-box">
+                        <div class="comp-box-head"><span class="comp-box-icon">🖥</span><span
+                                class="comp-box-name">server.js</span><span class="comp-box-type">Controller</span>
+                        </div>
+                        <ul class="comp-list">
+                            <li>Handles all HTTP routes</li>
+                            <li>Validates request data</li>
+                            <li>Manages mock registration</li>
+                            <li>Reads/writes JSON files</li>
+                            <li>Applies custom headers</li>
+                            <li>Toggle enable/disable logic</li>
+                        </ul>
+                        <div class="comp-connects">Connects to: <b>mocks.json, users.json</b></div>
+                    </div>
+                    <div class="comp-box">
+                        <div class="comp-box-head"><span class="comp-box-icon">⚡</span><span
+                                class="comp-box-name">App.js (React)</span><span class="comp-box-type">View +
+                                Controller</span></div>
+                        <ul class="comp-list">
+                            <li>Mock creation form</li>
+                            <li>Real-time mock list</li>
+                            <li>Test endpoint runner</li>
+                            <li>Export / Import UI</li>
+                            <li>Toggle buttons</li>
+                            <li>Custom header builder</li>
+                        </ul>
+                        <div class="comp-connects">Connects to: <b>server.js API</b></div>
+                    </div>
+                    <div class="comp-box">
+                        <div class="comp-box-head"><span class="comp-box-icon">🛒</span><span
+                                class="comp-box-name">App.html</span><span class="comp-box-type">Client View</span>
+                        </div>
+                        <ul class="comp-list">
+                            <li>Auth guard (sessionStorage)</li>
+                            <li>Username display</li>
+                            <li>6 API test scenarios</li>
+                            <li>Skeleton loading UI</li>
+                            <li>Persistent activity log</li>
+                            <li>Request stats tracking</li>
+                        </ul>
+                        <div class="comp-connects">Connects to: <b>Mock endpoints at :5000</b></div>
+                    </div>
+                    <div class="comp-box">
+                        <div class="comp-box-head"><span class="comp-box-icon">📊</span><span
+                                class="comp-box-name">analytics.html</span><span class="comp-box-type">Dashboard
+                                View</span></div>
+                        <ul class="comp-list">
+                            <li>Reads from localStorage</li>
+                            <li>Stat cards (total/success/error)</li>
+                            <li>Response time line chart</li>
+                            <li>Success/error doughnut chart</li>
+                            <li>Reset functionality</li>
+                        </ul>
+                        <div class="comp-connects">Connects to: <b>localStorage (nexshop_stats)</b></div>
+                    </div>
+                    <div class="comp-box">
+                        <div class="comp-box-head"><span class="comp-box-icon">🔐</span><span class="comp-box-name">Auth
+                                Pages</span><span class="comp-box-type">Auth Views</span></div>
+                        <ul class="comp-list">
+                            <li>register.html — sign up form</li>
+                            <li>login.html — sign in form</li>
+                            <li>welcome.html — landing page</li>
+                            <li>sessionStorage management</li>
+                            <li>Auth guard redirects</li>
+                        </ul>
+                        <div class="comp-connects">Connects to: <b>server.js /api/register /api/login</b></div>
+                    </div>
+                    <div class="comp-box">
+                        <div class="comp-box-head"><span class="comp-box-icon">📁</span><span class="comp-box-name">Data
+                                Files</span><span class="comp-box-type">Data Layer</span></div>
+                        <ul class="comp-list">
+                            <li>mocks.json — mock configs</li>
+                            <li>users.json — user accounts</li>
+                            <li>Auto-created on first use</li>
+                            <li>Persist across restarts</li>
+                            <li>Plain JSON — no DB needed</li>
+                        </ul>
+                        <div class="comp-connects">Managed by: <b>server.js fs module</b></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="section-label">5. Technology Stack</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Technologies Used</div>
+                <div class="panel-head-co">CO2 — Implementation</div>
+            </div>
+            <div class="panel-body">
+                <div class="tech-grid">
+                    <div class="tech-card">
+                        <div class="tech-icon">⚛️</div>
+                        <div class="tech-name">React.js</div>
+                        <div class="tech-role">Simulator UI</div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-icon">🟢</div>
+                        <div class="tech-name">Node.js</div>
+                        <div class="tech-role">Backend runtime</div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-icon">🚂</div>
+                        <div class="tech-name">Express.js</div>
+                        <div class="tech-role">REST API server</div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-icon">🌐</div>
+                        <div class="tech-name">HTML5 / CSS3</div>
+                        <div class="tech-role">Client app pages</div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-icon">📜</div>
+                        <div class="tech-name">JavaScript ES6+</div>
+                        <div class="tech-role">Frontend logic</div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-icon">📦</div>
+                        <div class="tech-name">Axios</div>
+                        <div class="tech-role">HTTP client</div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-icon">📊</div>
+                        <div class="tech-name">Chart.js</div>
+                        <div class="tech-role">Analytics charts</div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-icon">💾</div>
+                        <div class="tech-name">JSON Files</div>
+                        <div class="tech-role">Data persistence</div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-icon">🔒</div>
+                        <div class="tech-name">sessionStorage</div>
+                        <div class="tech-role">Auth session</div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-icon">💿</div>
+                        <div class="tech-name">localStorage</div>
+                        <div class="tech-role">Analytics data</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexShop — API Failure Simulator</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Fira+Code:wght@300;400;500;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #07040e;
+            --surface: #0f0b1e;
+            --surface2: #151028;
+            --border: #231a40;
+            --border-hi: #3d2a72;
+            --purple: #7c3aed;
+            --purple-b: #9d5ff5;
+            --purple-l: #c4b5fd;
+            --purple-dim: rgba(124, 58, 237, 0.14);
+            --purple-glow: rgba(124, 58, 237, 0.45);
+            --violet: #a855f7;
+            --green: #34d399;
+            --green-dim: rgba(52, 211, 153, 0.1);
+            --red: #f87171;
+            --red-dim: rgba(248, 113, 113, 0.1);
+            --amber: #fbbf24;
+            --amber-dim: rgba(251, 191, 36, 0.1);
+            --text: #ede9f8;
+            --dim: #6b5f90;
+            --muted: #32264f;
+            --sans: 'Syne', sans-serif;
+            --mono: 'Fira Code', monospace;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ── Ambient layers ── */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-glow-1 {
+            position: absolute;
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.22) 0%, transparent 70%);
+            top: -200px;
+            left: -150px;
+            animation: drift1 18s ease-in-out infinite alternate;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
+            bottom: -100px;
+            right: -100px;
+            animation: drift2 14s ease-in-out infinite alternate;
+        }
+
+        .bg-glow-3 {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.08) 0%, transparent 70%);
+            top: 50%;
+            left: 60%;
+            animation: drift3 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes drift1 {
+            from {
+                transform: translate(0, 0)
+            }
+
+            to {
+                transform: translate(60px, 40px)
+            }
+        }
+
+        @keyframes drift2 {
+            from {
+                transform: translate(0, 0)
+            }
+
+            to {
+                transform: translate(-40px, 30px)
+            }
+        }
+
+        @keyframes drift3 {
+            from {
+                transform: translate(0, 0)
+            }
+
+            to {
+                transform: translate(30px, -50px)
+            }
+        }
+
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.3;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-hi);
+            border-radius: 2px;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 3rem;
+            height: 68px;
+            background: rgba(7, 4, 14, 0.7);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, var(--purple) 40%, var(--violet) 60%, transparent 100%);
+            opacity: 0.6;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .nav-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 0 24px var(--purple-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-name span {
+            color: var(--purple-b);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--dim);
+            padding: 6px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+            background: var(--surface2);
+            border-color: var(--border);
+        }
+
+        .nav-cta {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.2s;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 4px 20px var(--purple-glow);
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 28px var(--purple-glow);
+        }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 2rem 80px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--purple-b);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 6px 16px;
+            border-radius: 30px;
+            margin-bottom: 28px;
+            animation: fadeUp 0.7s ease both;
+        }
+
+        .hero-badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--purple-b);
+            box-shadow: 0 0 8px var(--purple-b);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.8)
+            }
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 6.5rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.0;
+            margin-bottom: 10px;
+            animation: fadeUp 0.7s ease 0.1s both;
+        }
+
+        .hero-title .line2 {
+            background: linear-gradient(135deg, var(--purple-b) 0%, var(--violet) 50%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+            color: var(--dim);
+            max-width: 560px;
+            line-height: 1.75;
+            margin: 20px auto 44px;
+            font-family: var(--mono);
+            font-weight: 300;
+            animation: fadeUp 0.7s ease 0.2s both;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeUp 0.7s ease 0.3s both;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--sans);
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #fff;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            padding: 14px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            box-shadow: 0 6px 30px var(--purple-glow);
+            transition: all 0.25s;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .btn-primary:hover::before {
+            opacity: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px var(--purple-glow);
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--sans);
+            font-size: 0.92rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--purple-l);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 14px 28px;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: all 0.25s;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(124, 58, 237, 0.22);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* Scroll indicator */
+        .scroll-hint {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            animation: fadeUp 0.7s ease 0.6s both;
+        }
+
+        .scroll-hint span {
+            font-size: 0.6rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 20px;
+            border-right: 2px solid var(--muted);
+            border-bottom: 2px solid var(--muted);
+            transform: rotate(45deg);
+            animation: bounce 1.6s ease infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: rotate(45deg) translateY(0)
+            }
+
+            50% {
+                transform: rotate(45deg) translateY(5px)
+            }
+        }
+
+        /* Terminal preview */
+        .terminal-wrap {
+            margin-top: 56px;
+            width: 100%;
+            max-width: 680px;
+            animation: fadeUp 0.7s ease 0.4s both;
+        }
+
+        .terminal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border);
+        }
+
+        .terminal-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .t-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .t-dot.r {
+            background: #f87171;
+        }
+
+        .t-dot.y {
+            background: #fbbf24;
+        }
+
+        .t-dot.g {
+            background: #34d399;
+        }
+
+        .terminal-title {
+            font-size: 0.68rem;
+            font-family: var(--mono);
+            color: var(--dim);
+            margin-left: 8px;
+        }
+
+        .terminal-body {
+            padding: 18px 20px;
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            line-height: 2;
+        }
+
+        .t-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .t-prompt {
+            color: var(--purple-b);
+        }
+
+        .t-cmd {
+            color: var(--text);
+        }
+
+        .t-out {
+            color: var(--green);
+        }
+
+        .t-out.dim {
+            color: var(--dim);
+        }
+
+        .t-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background: var(--purple-b);
+            animation: blink 1s step-end infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* ── FLOW SECTION ── */
+        .section {
+            position: relative;
+            z-index: 1;
+            padding: 100px 2rem;
+        }
+
+        .section-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-eyebrow {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--purple-b);
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .section-sub {
+            font-size: 0.9rem;
+            color: var(--dim);
+            line-height: 1.75;
+            max-width: 520px;
+            font-family: var(--mono);
+            font-weight: 300;
+        }
+
+        /* Flow steps */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 56px;
+        }
+
+        .flow-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 20px;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .flow-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .flow-card:hover {
+            border-color: var(--border-hi);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+        }
+
+        .flow-card:hover::before {
+            opacity: 1;
+        }
+
+        .fc-purple::before {
+            background: linear-gradient(90deg, var(--purple), var(--violet));
+        }
+
+        .fc-green::before {
+            background: linear-gradient(90deg, var(--green), #10b981);
+        }
+
+        .fc-amber::before {
+            background: linear-gradient(90deg, var(--amber), #f59e0b);
+        }
+
+        .fc-red::before {
+            background: linear-gradient(90deg, var(--red), #dc2626);
+        }
+
+        .fc-violet::before {
+            background: linear-gradient(90deg, var(--violet), var(--purple-b));
+        }
+
+        .fc-teal::before {
+            background: linear-gradient(90deg, #2dd4bf, #06b6d4);
+        }
+
+        .flow-step {
+            font-size: 0.58rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-family: var(--mono);
+        }
+
+        .flow-icon-wrap {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .fi-purple {
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+        }
+
+        .fi-green {
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+        }
+
+        .fi-amber {
+            background: var(--amber-dim);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+        }
+
+        .fi-red {
+            background: var(--red-dim);
+            border: 1px solid rgba(248, 113, 113, 0.25);
+        }
+
+        .fi-violet {
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .fi-teal {
+            background: rgba(45, 212, 191, 0.1);
+            border: 1px solid rgba(45, 212, 191, 0.25);
+        }
+
+        .flow-name {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .flow-desc {
+            font-size: 0.72rem;
+            color: var(--dim);
+            line-height: 1.6;
+            font-family: var(--mono);
+            font-weight: 300;
+        }
+
+        .flow-arrow {
+            margin-top: auto;
+            font-size: 0.7rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s, gap 0.2s;
+        }
+
+        .flow-card:hover .flow-arrow {
+            color: var(--purple-l);
+            gap: 10px;
+        }
+
+        /* Connector arrows between cards */
+        .flow-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 0;
+            color: var(--muted);
+            font-size: 1.2rem;
+        }
+
+        /* ── FEATURES GRID ── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 56px;
+        }
+
+        .feat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            transition: all 0.2s;
+        }
+
+        .feat-card:hover {
+            border-color: var(--border-hi);
+            transform: translateY(-2px);
+        }
+
+        .feat-icon {
+            font-size: 1.4rem;
+            margin-bottom: 14px;
+        }
+
+        .feat-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .feat-desc {
+            font-size: 0.72rem;
+            color: var(--dim);
+            line-height: 1.65;
+            font-family: var(--mono);
+            font-weight: 300;
+        }
+
+        /* ── DOCS GRID ── */
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 48px;
+        }
+
+        .doc-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 20px;
+            text-decoration: none;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.2s;
+        }
+
+        .doc-card:hover {
+            border-color: var(--border-hi);
+            transform: translateX(4px);
+        }
+
+        .doc-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .doc-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .doc-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .doc-co {
+            font-size: 0.6rem;
+            font-family: var(--mono);
+            color: var(--dim);
+        }
+
+        .doc-arr {
+            color: var(--muted);
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .doc-card:hover .doc-arr {
+            color: var(--purple-l);
+            transform: translateX(4px);
+        }
+
+        /* ── DIVIDER ── */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── CTA SECTION ── */
+        .cta-section {
+            position: relative;
+            z-index: 1;
+            padding: 100px 2rem;
+            text-align: center;
+        }
+
+        .cta-box {
+            max-width: 700px;
+            margin: 0 auto;
+            background: var(--surface);
+            border: 1px solid var(--border-hi);
+            border-radius: 24px;
+            padding: 56px 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--purple), var(--violet), var(--green));
+        }
+
+        .cta-glow {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .cta-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-sub {
+            font-size: 0.85rem;
+            color: var(--dim);
+            line-height: 1.7;
+            font-family: var(--mono);
+            margin-bottom: 36px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid var(--border);
+            padding: 24px 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--muted);
+        }
+
+        footer span {
+            font-family: var(--mono);
+        }
+
+        footer b {
+            color: var(--purple-b);
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+            margin-top: 60px;
+            animation: fadeUp 0.7s ease 0.5s both;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--purple-b);
+            letter-spacing: -0.03em;
+        }
+
+        .stat-lbl {
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-top: 3px;
+        }
+
+        .stat-sep {
+            width: 1px;
+            height: 40px;
+            background: var(--border);
+        }
+
+        @media(max-width: 768px) {
+            nav {
+                padding: 0 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .stats-bar {
+                gap: 24px;
+            }
+
+            .stat-sep {
+                display: none;
+            }
+
+            footer {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background -->
+    <div class="bg-layer">
+        <div class="bg-glow-1"></div>
+        <div class="bg-glow-2"></div>
+        <div class="bg-glow-3"></div>
+        <div class="bg-grid"></div>
+    </div>
+
+    <!-- Nav -->
+    <nav>
+        <a class="nav-brand" href="index.html">
+            <div class="nav-logo">⚡</div>
+            <div class="nav-name">Nex<span>Shop</span></div>
+        </a>
+        <div class="nav-links">
+            <a class="nav-link" href="#flow">User Flow</a>
+            <a class="nav-link" href="#features">Features</a>
+            <a class="nav-link" href="http://localhost:3000" target="_blank">Simulator</a>
+        </div>
+        <a class="nav-cta" href="register.html">Get Started →</a>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            API Failure Simulation & Testing System
+        </div>
+
+        <h1 class="hero-title">
+            Break Things<br>
+            <span class="line2">On Purpose.</span>
+        </h1>
+
+        <p class="hero-sub">
+            Create mock APIs that fail, delay, and crash — exactly how you configure them.<br>
+            Test your app's resilience before production does it for you.
+        </p>
+
+        <div class="hero-actions">
+            <a class="btn-primary" href="register.html">⚡ Get Started Free</a>
+            <a class="btn-ghost" id="sim-btn" href="http://localhost:3000" target="_blank">Open Simulator →</a>
+        </div>
+
+        <!-- Terminal preview -->
+        <div class="terminal-wrap">
+            <div class="terminal">
+                <div class="terminal-bar">
+                    <div class="t-dot r"></div>
+                    <div class="t-dot y"></div>
+                    <div class="t-dot g"></div>
+                    <span class="terminal-title">server.js — localhost:5000</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">&nbsp;node server.js</span>
+                    </div>
+                    <div class="t-line"><span class="t-out">📂 Loaded 4 mock(s) from mocks.json</span></div>
+                    <div class="t-line"><span class="t-out">✅ Mock: GET /api/users | delay: 0ms | status: 200</span>
+                    </div>
+                    <div class="t-line"><span class="t-out">✅ Mock: GET /api/slow-data | delay: 3000ms | status:
+                            200</span></div>
+                    <div class="t-line"><span class="t-out">✅ Mock: POST /api/broken | delay: 0ms | status: 500</span>
+                    </div>
+                    <div class="t-line"><span class="t-out">🚀 Server running on http://localhost:5000</span></div>
+                    <div class="t-line"><span class="t-out">✅ Connected to MongoDB... </span><span
+                            class="t-out dim">using JSON fallback</span></div>
+                    <div class="t-line"><span class="t-prompt">$</span><span class="t-cursor"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-num">8</div>
+                <div class="stat-lbl">Features Built</div>
+            </div>
+            <div class="stat-sep"></div>
+            <div class="stat-item">
+                <div class="stat-num">24</div>
+                <div class="stat-lbl">Test Cases</div>
+            </div>
+            <div class="stat-sep"></div>
+            <div class="stat-item">
+                <div class="stat-num">5</div>
+                <div class="stat-lbl">Course Outcomes</div>
+            </div>
+            <div class="stat-sep"></div>
+            <div class="stat-item">
+                <div class="stat-num">4</div>
+                <div class="stat-lbl">Agile Sprints</div>
+            </div>
+        </div>
+
+        <div class="scroll-hint">
+            <span>Scroll to explore</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- User Flow Section -->
+    <section class="section" id="flow">
+        <div class="section-inner">
+            <div class="section-eyebrow">User Journey</div>
+            <h2 class="section-title">How It All Connects</h2>
+            <p class="section-sub">Every page flows into the next. Start from registration and end at analytics — one
+                seamless journey.</p>
+
+            <div class="flow-grid">
+
+                <a class="flow-card fc-purple" href="register.html">
+                    <div class="flow-step">Step 01</div>
+                    <div class="flow-icon-wrap fi-purple">📝</div>
+                    <div class="flow-name">Register</div>
+                    <div class="flow-desc">Create your account with Name, Email and Password. Stored securely in
+                        users.json.</div>
+                    <div class="flow-arrow">register.html <span>→</span></div>
+                </a>
+
+                <a class="flow-card fc-violet" href="login.html">
+                    <div class="flow-step">Step 02</div>
+                    <div class="flow-icon-wrap fi-violet">🔐</div>
+                    <div class="flow-name">Login</div>
+                    <div class="flow-desc">Sign in with your credentials. Session saved to sessionStorage on success.
+                    </div>
+                    <div class="flow-arrow">login.html <span>→</span></div>
+                </a>
+
+                <a class="flow-card fc-green" href="welcome.html">
+                    <div class="flow-step">Step 03</div>
+                    <div class="flow-icon-wrap fi-green">👋</div>
+                    <div class="flow-name">Welcome</div>
+                    <div class="flow-desc">Your personalised landing page after login. Shows your username with a
+                        greeting.</div>
+                    <div class="flow-arrow">welcome.html <span>→</span></div>
+                </a>
+
+                <a class="flow-card fc-amber" href="App.html">
+                    <div class="flow-step">Step 04</div>
+                    <div class="flow-icon-wrap fi-amber">🛒</div>
+                    <div class="flow-name">NexShop App</div>
+                    <div class="flow-desc">The main client app. Test 6 API scenarios — success, delay, and error
+                        responses.</div>
+                    <div class="flow-arrow">App.html <span>→</span></div>
+                </a>
+
+                <a class="flow-card fc-teal" href="analytics.html">
+                    <div class="flow-step">Step 05</div>
+                    <div class="flow-icon-wrap fi-teal">📊</div>
+                    <div class="flow-name">Analytics</div>
+                    <div class="flow-desc">Charts and stats for all your requests — response times, success rates, error
+                        counts.</div>
+                    <div class="flow-arrow">analytics.html <span>→</span></div>
+                </a>
+
+                <a class="flow-card fc-red" href="http://localhost:3000" target="_blank">
+                    <div class="flow-step">Simulator</div>
+                    <div class="flow-icon-wrap fi-red">⚡</div>
+                    <div class="flow-name">API Simulator</div>
+                    <div class="flow-desc">The React control panel. Create, configure, toggle, export and import mock
+                        endpoints.</div>
+                    <div class="flow-arrow">localhost:3000 <span>→</span></div>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Features -->
+    <section class="section" id="features">
+        <div class="section-inner">
+            <div class="section-eyebrow">What's Inside</div>
+            <h2 class="section-title">Every Feature<br>Built From Scratch</h2>
+            <p class="section-sub">8 advanced features built across 4 sprints — each one solving a real testing problem.
+            </p>
+
+            <div class="features-grid">
+                <div class="feat-card">
+                    <div class="feat-icon">🔐</div>
+                    <div class="feat-title">Real Authentication</div>
+                    <div class="feat-desc">Register and login with real credential validation. Users stored in JSON.
+                        Session management with sessionStorage.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">✓</div>
+                    <div class="feat-title">Auth Protection</div>
+                    <div class="feat-desc">App.html is protected. Direct access without login redirects you immediately
+                        to login.html.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">⏱</div>
+                    <div class="feat-title">Delay Simulation</div>
+                    <div class="feat-desc">Configure any endpoint with 0–10,000ms latency. Watch skeleton screens and
+                        progress bars in real time.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">✕</div>
+                    <div class="feat-title">Error Simulation</div>
+                    <div class="feat-desc">Return any HTTP error code — 400, 401, 404, 500. Test how your UI handles
+                        each one with retry buttons.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">◉</div>
+                    <div class="feat-title">Mock Toggle</div>
+                    <div class="feat-desc">Enable or disable any mock without deleting it. Disabled mocks return HTTP
+                        503 — instant chaos testing.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">🏷</div>
+                    <div class="feat-title">Custom Headers</div>
+                    <div class="feat-desc">Add custom response headers like X-Rate-Limit or Authorization to any mock
+                        for realistic API simulation.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">⬇</div>
+                    <div class="feat-title">Export / Import</div>
+                    <div class="feat-desc">Download your entire mock configuration as JSON and restore it anytime — or
+                        share with your team.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">📊</div>
+                    <div class="feat-title">Analytics Dashboard</div>
+                    <div class="feat-desc">Track total requests, success/error rates, average response times. Line chart
+                        + doughnut chart powered by Chart.js.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">💾</div>
+                    <div class="feat-title">Persistent History</div>
+                    <div class="feat-desc">Activity log and stats persist across page refreshes using localStorage. Your
+                        testing history never disappears.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="cta-box">
+            <div class="cta-glow"></div>
+            <div style="font-size:2.5rem; margin-bottom:16px;">⚡</div>
+            <div class="cta-title">Ready to Start Testing?</div>
+            <div class="cta-sub">
+                Register your account, create your first mock endpoint,<br>
+                and watch how your app handles failure — in under 2 minutes.
+            </div>
+            <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap; position:relative; z-index:1;">
+                <a class="btn-primary" href="register.html">⚡ Create Account</a>
+                <a class="btn-ghost" href="login.html">Sign In →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <span>NexShop — <b>API Failure Simulation & Testing System</b> | Software Engineering Project</span>
+        <span id="footer-clock"></span>
+    </footer>
+
+    <script>
+        // Footer clock
+        function tick() {
+            document.getElementById('footer-clock').textContent = new Date().toLocaleTimeString();
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        // Animate cards on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationDelay = (i * 0.07) + 's';
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        const style = document.createElement('style');
+        style.textContent = `
+      .flow-card, .feat-card, .doc-card {
+        opacity: 0; transform: translateY(20px);
+        transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.25s, box-shadow 0.25s;
+      }
+      .flow-card.visible, .feat-card.visible, .doc-card.visible {
+        opacity: 1; transform: translateY(0);
+      }
+    `;
+        document.head.appendChild(style);
+
+        document.querySelectorAll('.flow-card, .feat-card, .doc-card').forEach(el => observer.observe(el));
+    </script>
+</body>
+
+</html>

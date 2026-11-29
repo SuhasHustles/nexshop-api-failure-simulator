@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexShop — Analytics</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #08050f;
+            --bg2: #0d0a18;
+            --surface: #110d1f;
+            --surface2: #16112a;
+            --border: #2a1f4a;
+            --border-hi: #4a2f8a;
+            --purple: #7c3aed;
+            --purple-b: #9d5ff5;
+            --purple-l: #c4b5fd;
+            --purple-dim: rgba(124, 58, 237, 0.15);
+            --purple-glow: rgba(124, 58, 237, 0.4);
+            --violet: #a855f7;
+            --green: #34d399;
+            --green-dim: rgba(52, 211, 153, 0.12);
+            --red: #f87171;
+            --red-dim: rgba(248, 113, 113, 0.12);
+            --amber: #fbbf24;
+            --amber-dim: rgba(251, 191, 36, 0.12);
+            --text: #e2d9f3;
+            --dim: #7c6fa0;
+            --muted: #3d2f60;
+            --sans: 'Outfit', sans-serif;
+            --mono: 'Fira Code', monospace;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 55% 35% at 15% 0%, rgba(124, 58, 237, 0.2) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 30% at 90% 85%, rgba(168, 85, 247, 0.13) 0%, transparent 60%);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(124, 58, 237, 0.18) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.45;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-hi);
+            border-radius: 3px;
+        }
+
+        /* Header */
+        .hdr {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: rgba(8, 5, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hdr::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple), var(--violet), transparent);
+        }
+
+        .hdr-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hdr-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 0 20px var(--purple-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .hdr-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .hdr-title span {
+            color: var(--purple-b);
+        }
+
+        .hdr-pill {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .hdr-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-link {
+            font-size: 0.72rem;
+            color: var(--purple-l);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 5px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            background: rgba(124, 58, 237, 0.25);
+            color: #fff;
+        }
+
+        .reset-btn {
+            font-size: 0.72rem;
+            color: var(--red);
+            background: var(--red-dim);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            padding: 5px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: rgba(248, 113, 113, 0.2);
+        }
+
+        /* Main */
+        .main {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2.5rem;
+        }
+
+        /* Stat cards */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 2rem;
+        }
+
+        @media(max-width: 768px) {
+            .stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-hi);
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .stat-card.purple::before {
+            background: linear-gradient(90deg, var(--purple), var(--violet));
+        }
+
+        .stat-card.green::before {
+            background: linear-gradient(90deg, var(--green), #10b981);
+        }
+
+        .stat-card.red::before {
+            background: linear-gradient(90deg, var(--red), #dc2626);
+        }
+
+        .stat-card.amber::before {
+            background: linear-gradient(90deg, var(--amber), #f59e0b);
+        }
+
+        .stat-icon {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-val {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .stat-val.purple {
+            color: var(--purple-b);
+        }
+
+        .stat-val.green {
+            color: var(--green);
+        }
+
+        .stat-val.red {
+            color: var(--red);
+        }
+
+        .stat-val.amber {
+            color: var(--amber);
+        }
+
+        .stat-sub {
+            font-size: 0.68rem;
+            color: var(--dim);
+            margin-top: 4px;
+            font-family: var(--mono);
+        }
+
+        /* Chart panels */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 2rem;
+        }
+
+        @media(max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .chart-panel-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .chart-panel-body {
+            padding: 20px;
+            position: relative;
+            height: 220px;
+        }
+
+        /* Success rate bar */
+        .rate-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 2rem;
+        }
+
+        .rate-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 16px;
+        }
+
+        .rate-bar-track {
+            height: 12px;
+            background: var(--red-dim);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .rate-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--purple), var(--green));
+            transition: width 0.8s ease;
+        }
+
+        .rate-numbers {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-family: var(--mono);
+        }
+
+        .rate-success {
+            color: var(--green);
+        }
+
+        .rate-error {
+            color: var(--red);
+        }
+
+        .rate-pct {
+            color: var(--purple-b);
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        /* Empty state */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-text {
+            font-size: 0.8rem;
+            line-height: 1.8;
+        }
+
+        .empty-link {
+            color: var(--purple-l);
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="hdr">
+        <div class="hdr-left">
+            <div class="hdr-logo">📊</div>
+            <div class="hdr-title">Nex<span>Shop</span></div>
+            <div class="hdr-pill">Analytics</div>
+        </div>
+        <div class="hdr-right">
+            <a class="back-link" href="index.html">⚡ Home</a>
+            <a class="back-link" href="App.html">← Back to App</a>
+            <button class="reset-btn" onclick="resetStats()">Reset Data</button>
+        </div>
+    </header>
+
+    <div class="main">
+
+        <!-- Stat cards -->
+        <div class="stat-grid">
+            <div class="stat-card purple">
+                <div class="stat-icon">📡</div>
+                <div class="stat-label">Total Requests</div>
+                <div class="stat-val purple" id="s-total">0</div>
+                <div class="stat-sub">all time</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon">✓</div>
+                <div class="stat-label">Successful</div>
+                <div class="stat-val green" id="s-success">0</div>
+                <div class="stat-sub" id="s-success-pct">0% success rate</div>
+            </div>
+            <div class="stat-card red">
+                <div class="stat-icon">✕</div>
+                <div class="stat-label">Errors</div>
+                <div class="stat-val red" id="s-errors">0</div>
+                <div class="stat-sub" id="s-error-pct">0% error rate</div>
+            </div>
+            <div class="stat-card amber">
+                <div class="stat-icon">⏱</div>
+                <div class="stat-label">Avg Response</div>
+                <div class="stat-val amber" id="s-avg">—</div>
+                <div class="stat-sub" id="s-fastest">fastest: —</div>
+            </div>
+        </div>
+
+        <!-- Success rate bar -->
+        <div class="rate-panel">
+            <div class="rate-label">Success vs Error Rate</div>
+            <div class="rate-bar-track">
+                <div class="rate-bar-fill" id="rate-fill" style="width:0%"></div>
+            </div>
+            <div class="rate-numbers">
+                <span class="rate-success" id="rate-success-txt">✓ 0 successful</span>
+                <span class="rate-pct" id="rate-pct-txt">0%</span>
+                <span class="rate-error" id="rate-error-txt">0 errors ✕</span>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div id="chart-section">
+            <div class="chart-grid">
+                <div class="chart-panel">
+                    <div class="chart-panel-head">📈 Response Times (last 20)</div>
+                    <div class="chart-panel-body"><canvas id="chart-times"></canvas></div>
+                </div>
+                <div class="chart-panel">
+                    <div class="chart-panel-head">🍩 Success vs Error</div>
+                    <div class="chart-panel-body"><canvas id="chart-pie"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="empty-state" style="display:none">
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <div class="empty-text">
+                    No data yet.<br>
+                    Go to <a class="empty-link" href="App.html">NexShop App</a> and click some buttons to generate
+                    analytics.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const STAT_KEY = 'nexshop_stats';
+        const stats = JSON.parse(localStorage.getItem(STAT_KEY) || '{"total":0,"success":0,"errors":0,"times":[]}');
+
+        function resetStats() {
+            if (confirm('Reset all analytics data?')) {
+                localStorage.removeItem(STAT_KEY);
+                location.reload();
+            }
+        }
+
+        function render() {
+            const total = stats.total;
+            const success = stats.success;
+            const errors = stats.errors;
+            const times = stats.times || [];
+            const avg = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : null;
+            const fastest = times.length ? Math.min(...times) : null;
+            const pct = total > 0 ? Math.round((success / total) * 100) : 0;
+
+            document.getElementById('s-total').textContent = total;
+            document.getElementById('s-success').textContent = success;
+            document.getElementById('s-errors').textContent = errors;
+            document.getElementById('s-avg').textContent = avg ? avg + 'ms' : '—';
+            document.getElementById('s-success-pct').textContent = `${pct}% success rate`;
+            document.getElementById('s-error-pct').textContent = `${100 - pct}% error rate`;
+            document.getElementById('s-fastest').textContent = fastest ? `fastest: ${fastest}ms` : 'fastest: —';
+
+            document.getElementById('rate-fill').style.width = pct + '%';
+            document.getElementById('rate-pct-txt').textContent = pct + '%';
+            document.getElementById('rate-success-txt').textContent = `✓ ${success} successful`;
+            document.getElementById('rate-error-txt').textContent = `${errors} errors ✕`;
+
+            if (total === 0) {
+                document.getElementById('chart-section').style.display = 'none';
+                document.getElementById('empty-state').style.display = 'block';
+                return;
+            }
+
+            // Response time line chart
+            const last20 = times.slice(-20);
+            new Chart(document.getElementById('chart-times'), {
+                type: 'line',
+                data: {
+                    labels: last20.map((_, i) => `#${i + 1}`),
+                    datasets: [{
+                        label: 'Response Time (ms)',
+                        data: last20,
+                        borderColor: '#9d5ff5',
+                        backgroundColor: 'rgba(124,58,237,0.15)',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#9d5ff5',
+                        pointRadius: 4,
+                        tension: 0.4,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#7c6fa0', font: { family: 'Fira Code', size: 10 } }, grid: { color: '#2a1f4a' } },
+                        y: { ticks: { color: '#7c6fa0', font: { family: 'Fira Code', size: 10 } }, grid: { color: '#2a1f4a' } }
+                    }
+                }
+            });
+
+            // Pie chart
+            new Chart(document.getElementById('chart-pie'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Success', 'Errors'],
+                    datasets: [{
+                        data: [success, errors],
+                        backgroundColor: ['rgba(52,211,153,0.8)', 'rgba(248,113,113,0.8)'],
+                        borderColor: ['#34d399', '#f87171'],
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#7c6fa0', font: { family: 'Outfit', size: 12 }, padding: 16 }
+                        }
+                    },
+                    cutout: '65%',
+                }
+            });
+        }
+
+        render();
+    </script>
+</body>
+
+</html>

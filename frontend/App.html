@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexShop — Sample Client App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #08050f;
+            --bg2: #0d0a18;
+            --surface: #110d1f;
+            --surface2: #16112a;
+            --border: #2a1f4a;
+            --border-hi: #4a2f8a;
+            --purple: #7c3aed;
+            --purple-b: #9d5ff5;
+            --purple-l: #c4b5fd;
+            --purple-dim: rgba(124, 58, 237, 0.15);
+            --purple-glow: rgba(124, 58, 237, 0.4);
+            --violet: #a855f7;
+            --green: #34d399;
+            --green-dim: rgba(52, 211, 153, 0.12);
+            --red: #f87171;
+            --red-dim: rgba(248, 113, 113, 0.12);
+            --amber: #fbbf24;
+            --amber-dim: rgba(251, 191, 36, 0.12);
+            --text: #e2d9f3;
+            --dim: #7c6fa0;
+            --muted: #3d2f60;
+            --sans: 'Outfit', sans-serif;
+            --mono: 'Fira Code', monospace;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 55% 35% at 15% 0%, rgba(124, 58, 237, 0.2) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 30% at 90% 85%, rgba(168, 85, 247, 0.13) 0%, transparent 60%);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(124, 58, 237, 0.18) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.45;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-hi);
+            border-radius: 3px;
+        }
+
+        .shell {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Header ── */
+        .hdr {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: rgba(8, 5, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hdr::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple), var(--violet), transparent);
+        }
+
+        .hdr-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .hdr-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 0 20px var(--purple-glow);
+            font-size: 1.1rem;
+        }
+
+        .hdr-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .hdr-title span {
+            color: var(--purple-b);
+        }
+
+        .hdr-pill {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .hdr-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* username chip */
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--purple-l);
+        }
+
+        .user-chip b {
+            color: var(--text);
+        }
+
+        .simulator-link {
+            font-size: 0.72rem;
+            color: var(--purple-l);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 5px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .simulator-link:hover {
+            background: rgba(124, 58, 237, 0.25);
+            color: #fff;
+        }
+
+        .analytics-link {
+            font-size: 0.72rem;
+            color: var(--amber);
+            background: var(--amber-dim);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            padding: 5px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .analytics-link:hover {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fff;
+        }
+
+        .logout-btn {
+            font-size: 0.72rem;
+            color: var(--red);
+            background: var(--red-dim);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            padding: 5px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(248, 113, 113, 0.2);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green), 0 0 20px rgba(52, 211, 153, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.85)
+            }
+        }
+
+        /* ── Hero ── */
+        .hero {
+            text-align: center;
+            padding: 3rem 2rem 2rem;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(124, 58, 237, 0.06) 0%, transparent 100%);
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.65rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--purple-b);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--purple-b);
+            animation: pulse 1.5s infinite;
+        }
+
+        .hero h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 span {
+            color: var(--purple-b);
+        }
+
+        .hero p {
+            font-size: 0.88rem;
+            color: var(--dim);
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .hero-stats {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 24px;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--purple-b);
+        }
+
+        .hero-stat-label {
+            font-size: 0.62rem;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 2px;
+        }
+
+        /* ── Info bar ── */
+        .info-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 1.5rem 2.5rem;
+            padding: 12px 18px;
+            background: rgba(124, 58, 237, 0.08);
+            border: 1px solid var(--border-hi);
+            border-radius: 10px;
+            font-size: 0.75rem;
+            color: var(--purple-l);
+            font-family: var(--mono);
+        }
+
+        .info-bar b {
+            color: var(--purple-b);
+        }
+
+        .info-bar-url {
+            margin-left: auto;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            color: var(--green);
+        }
+
+        /* ── Content ── */
+        .content {
+            padding: 0 2.5rem 3rem;
+        }
+
+        .section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--dim);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border), transparent);
+        }
+
+        /* ── API Cards ── */
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .api-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .api-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .api-card:hover {
+            border-color: var(--border-hi);
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.12);
+        }
+
+        .api-card:hover::before {
+            opacity: 1;
+        }
+
+        .api-card.type-success::before {
+            background: linear-gradient(90deg, var(--green), transparent);
+        }
+
+        .api-card.type-delay::before {
+            background: linear-gradient(90deg, var(--amber), transparent);
+        }
+
+        .api-card.type-error::before {
+            background: linear-gradient(90deg, var(--red), transparent);
+        }
+
+        /* disabled card */
+        .api-card.disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .api-card-head {
+            padding: 16px 18px 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .api-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .icon-success {
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+        }
+
+        .icon-delay {
+            background: var(--amber-dim);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+        }
+
+        .icon-error {
+            background: var(--red-dim);
+            border: 1px solid rgba(248, 113, 113, 0.25);
+        }
+
+        .api-card-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .api-card-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .api-card-desc {
+            font-size: 0.72rem;
+            color: var(--dim);
+            line-height: 1.5;
+        }
+
+        .api-card-endpoint {
+            font-family: var(--mono);
+            font-size: 0.62rem;
+            color: var(--purple-l);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 2px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .api-card-body {
+            padding: 14px 18px;
+        }
+
+        /* ── Action buttons ── */
+        .action-btn {
+            width: 100%;
+            padding: 11px;
+            border-radius: 8px;
+            border: none;
+            font-family: var(--sans);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #34d399);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(52, 211, 153, 0.3);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            box-shadow: 0 6px 24px rgba(52, 211, 153, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .btn-delay {
+            background: linear-gradient(135deg, #d97706, #fbbf24);
+            color: #1a0a00;
+            box-shadow: 0 4px 16px rgba(251, 191, 36, 0.3);
+        }
+
+        .btn-delay:hover:not(:disabled) {
+            box-shadow: 0 6px 24px rgba(251, 191, 36, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .btn-error {
+            background: linear-gradient(135deg, #dc2626, #f87171);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(248, 113, 113, 0.3);
+        }
+
+        .btn-error:hover:not(:disabled) {
+            box-shadow: 0 6px 24px rgba(248, 113, 113, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .retry-btn {
+            margin-top: 8px;
+            width: 100%;
+            padding: 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border-hi);
+            background: var(--purple-dim);
+            color: var(--purple-l);
+            font-family: var(--sans);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .retry-btn:hover {
+            background: rgba(124, 58, 237, 0.25);
+            border-color: var(--purple-b);
+            color: #fff;
+        }
+
+        /* ── State displays ── */
+        .state-box {
+            margin-top: 12px;
+            border-radius: 8px;
+            overflow: hidden;
+            animation: fadeUp 0.25s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(6px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .skeleton {
+            background: var(--surface2);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .skel-line {
+            height: 10px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, var(--border) 25%, var(--border-hi) 50%, var(--border) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+        }
+
+        .skel-line:last-child {
+            margin-bottom: 0;
+            width: 60%;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0
+            }
+
+            100% {
+                background-position: -200% 0
+            }
+        }
+
+        .loading-bar-wrap {
+            padding: 10px 0;
+        }
+
+        .loading-bar-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            font-family: var(--mono);
+            color: var(--amber);
+            margin-bottom: 6px;
+        }
+
+        .loading-bar-track {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--purple), var(--amber));
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+            transition: width 60ms linear;
+        }
+
+        .state-success {
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .state-success-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--green);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .state-success-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+        }
+
+        .state-data {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--purple-l);
+            line-height: 1.6;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .state-time {
+            font-size: 0.62rem;
+            color: var(--dim);
+            margin-top: 6px;
+            font-family: var(--mono);
+        }
+
+        .state-error {
+            background: var(--red-dim);
+            border: 1px solid rgba(248, 113, 113, 0.25);
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .state-error-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--red);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .state-error-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--red);
+            box-shadow: 0 0 8px var(--red);
+        }
+
+        .state-error-msg {
+            font-size: 0.72rem;
+            color: var(--dim);
+            line-height: 1.5;
+            font-family: var(--mono);
+        }
+
+        .state-error-code {
+            font-size: 0.62rem;
+            color: rgba(248, 113, 113, 0.6);
+            margin-top: 4px;
+            font-family: var(--mono);
+        }
+
+        /* ── Activity Log ── */
+        .log-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .log-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .log-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .log-clear {
+            font-size: 0.65rem;
+            color: var(--red);
+            background: var(--red-dim);
+            border: 1px solid rgba(248, 113, 113, 0.25);
+            padding: 2px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-family: var(--mono);
+        }
+
+        .log-clear:hover {
+            background: rgba(248, 113, 113, 0.2);
+        }
+
+        .log-export {
+            font-size: 0.65rem;
+            color: var(--green);
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            padding: 2px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-family: var(--mono);
+        }
+
+        .log-export:hover {
+            background: rgba(52, 211, 153, 0.2);
+        }
+
+        .log-body {
+            padding: 12px;
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            font-size: 0.7rem;
+            font-family: var(--mono);
+            animation: fadeUp 0.2s ease;
+        }
+
+        .log-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .log-dot.ok {
+            background: var(--green);
+            box-shadow: 0 0 6px var(--green);
+        }
+
+        .log-dot.err {
+            background: var(--red);
+            box-shadow: 0 0 6px var(--red);
+        }
+
+        .log-dot.slow {
+            background: var(--amber);
+            box-shadow: 0 0 6px var(--amber);
+        }
+
+        .log-dot.pending {
+            background: var(--purple-b);
+            animation: pulse 1s infinite;
+        }
+
+        .log-text {
+            flex: 1;
+            color: var(--dim);
+            line-height: 1.5;
+        }
+
+        .log-text b {
+            color: var(--text);
+        }
+
+        .log-time-tag {
+            color: var(--muted);
+            font-size: 0.62rem;
+            white-space: nowrap;
+            margin-left: auto;
+        }
+
+        .log-empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--muted);
+            font-size: 0.75rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.65s linear infinite;
+            flex-shrink: 0;
+        }
+
+        .spinner-dark {
+            border-color: rgba(0, 0, 0, 0.15);
+            border-top-color: rgba(0, 0, 0, 0.6);
+        }
+
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 16px 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--muted);
+            background: rgba(8, 5, 15, 0.6);
+        }
+
+        .footer span {
+            font-family: var(--mono);
+        }
+
+        .footer b {
+            color: var(--purple-b);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+
+        <!-- Header -->
+        <header class="hdr">
+            <div class="hdr-left">
+                <div class="hdr-logo">🛒</div>
+                <div class="hdr-title">Nex<span>Shop</span></div>
+                <div class="hdr-pill">Sample Client App</div>
+            </div>
+            <div class="hdr-right">
+                <!-- Feature 2: username chip -->
+                <div class="user-chip">👤 Hey, <b id="hdr-username">User</b>!</div>
+                <div class="user-chip" style="font-size:0.65rem; gap:5px;">⏱ <b id="hdr-uptime"
+                        style="color:var(--green)">—</b></div>
+                <a class="analytics-link" href="analytics.html">📊 Analytics</a>
+                <a class="analytics-link" href="testcases.html">🧪 Tests</a>
+                <a class="analytics-link" href="architecture.html">🏗 Arch</a>
+                <a class="analytics-link" href="sprints.html">🏃 Sprints</a>
+                <a class="analytics-link" href="project.html">📋 Project</a>
+                <a class="simulator-link" href="http://localhost:3000" target="_blank">⚡ Simulator</a>
+                <!-- Feature 1: logout button -->
+                <button class="logout-btn" onclick="logout()">Sign Out</button>
+                <div class="live-dot" title="Connected"></div>
+            </div>
+        </header>
+
+        <!-- Hero -->
+        <div class="hero">
+            <div class="hero-eyebrow">Connected to API Failure Simulator</div>
+            <h1>Sample <span>E-Commerce</span> Client</h1>
+            <p>This demo app makes real HTTP requests to your mock endpoints. Watch how the UI handles success, delays,
+                and errors.</p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-val" id="stat-total">0</div>
+                    <div class="hero-stat-label">Requests Made</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-val" id="stat-success" style="color:#34d399">0</div>
+                    <div class="hero-stat-label">Successful</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-val" id="stat-errors" style="color:#f87171">0</div>
+                    <div class="hero-stat-label">Errors</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-val" id="stat-avg" style="color:#fbbf24">—</div>
+                    <div class="hero-stat-label">Avg Response</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info bar -->
+        <div class="info-bar">
+            <span>💡</span>
+            <span>All buttons below call your <b>mock endpoints</b> at <b>localhost:5000</b>. Create mocks in the
+                simulator first.</span>
+            <span class="info-bar-url">localhost:5000</span>
+        </div>
+
+        <!-- API Cards -->
+        <div class="content">
+            <div class="section-label">API Scenarios — Click to Test</div>
+            <div class="api-grid">
+
+                <!-- Fetch Users -->
+                <div class="api-card type-success" id="card-users">
+                    <div class="api-card-head">
+                        <div class="api-card-icon icon-success">👤</div>
+                        <div class="api-card-meta">
+                            <div class="api-card-name">Fetch Users</div>
+                            <div class="api-card-desc">Loads user data. Should return instantly with a 200 OK response.
+                            </div>
+                        </div>
+                        <div class="api-card-endpoint">GET /api/users</div>
+                    </div>
+                    <div class="api-card-body">
+                        <button class="action-btn btn-success"
+                            onclick="callAPI('users','/api/users','GET','success',this)"><span>▶</span> Fetch
+                            Users</button>
+                        <div id="state-users"></div>
+                    </div>
+                </div>
+
+                <!-- Load Products -->
+                <div class="api-card type-delay" id="card-products">
+                    <div class="api-card-head">
+                        <div class="api-card-icon icon-delay">📦</div>
+                        <div class="api-card-meta">
+                            <div class="api-card-name">Load Products</div>
+                            <div class="api-card-desc">Simulates slow DB query. Watch the skeleton + progress bar during
+                                the wait.</div>
+                        </div>
+                        <div class="api-card-endpoint">GET /api/slow-data</div>
+                    </div>
+                    <div class="api-card-body">
+                        <button class="action-btn btn-delay"
+                            onclick="callAPI('products','/api/slow-data','GET','delay',this)"><span>⏱</span> Load
+                            Products</button>
+                        <div id="state-products"></div>
+                    </div>
+                </div>
+
+                <!-- Make Payment -->
+                <div class="api-card type-error" id="card-payment">
+                    <div class="api-card-head">
+                        <div class="api-card-icon icon-error">💳</div>
+                        <div class="api-card-meta">
+                            <div class="api-card-name">Make Payment</div>
+                            <div class="api-card-desc">Simulates a payment gateway failure. Returns 500 with an error
+                                response.</div>
+                        </div>
+                        <div class="api-card-endpoint">POST /api/broken</div>
+                    </div>
+                    <div class="api-card-body">
+                        <button class="action-btn btn-error"
+                            onclick="callAPI('payment','/api/broken','POST','error',this)"><span>✕</span> Make
+                            Payment</button>
+                        <div id="state-payment"></div>
+                    </div>
+                </div>
+
+                <!-- Login User -->
+                <div class="api-card type-success" id="card-login">
+                    <div class="api-card-head">
+                        <div class="api-card-icon icon-success">🔐</div>
+                        <div class="api-card-meta">
+                            <div class="api-card-name">Login User</div>
+                            <div class="api-card-desc">Authentication request. Returns session token on success.</div>
+                        </div>
+                        <div class="api-card-endpoint">GET /api/users</div>
+                    </div>
+                    <div class="api-card-body">
+                        <button class="action-btn btn-success"
+                            onclick="callAPI('login','/api/users','GET','success',this)"><span>▶</span> Login</button>
+                        <div id="state-login"></div>
+                    </div>
+                </div>
+
+                <!-- Fetch Orders -->
+                <div class="api-card type-delay" id="card-orders">
+                    <div class="api-card-head">
+                        <div class="api-card-icon icon-delay">📋</div>
+                        <div class="api-card-meta">
+                            <div class="api-card-name">Fetch Orders</div>
+                            <div class="api-card-desc">Order history load with simulated network latency. Tests skeleton
+                                UI.</div>
+                        </div>
+                        <div class="api-card-endpoint">GET /api/slow-data</div>
+                    </div>
+                    <div class="api-card-body">
+                        <button class="action-btn btn-delay"
+                            onclick="callAPI('orders','/api/slow-data','GET','delay',this)"><span>⏱</span> Fetch
+                            Orders</button>
+                        <div id="state-orders"></div>
+                    </div>
+                </div>
+
+                <!-- Delete Account -->
+                <div class="api-card type-error" id="card-delete">
+                    <div class="api-card-head">
+                        <div class="api-card-icon icon-error">🗑️</div>
+                        <div class="api-card-meta">
+                            <div class="api-card-name">Delete Account</div>
+                            <div class="api-card-desc">Simulates a 500 server crash during a destructive operation.
+                            </div>
+                        </div>
+                        <div class="api-card-endpoint">POST /api/delete-account</div>
+                    </div>
+                    <div class="api-card-body">
+                        <button class="action-btn btn-error"
+                            onclick="callAPI('delete','/api/delete-account','POST','error',this)"><span>✕</span> Delete
+                            Account</button>
+                        <div id="state-delete"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Activity Log -->
+            <div class="log-panel">
+                <div class="log-head">
+                    <span>📡 Activity Log</span>
+                    <div class="log-actions">
+                        <button class="log-export" onclick="exportLog()">⬇ Export</button>
+                        <button class="log-clear" onclick="clearLog()">Clear</button>
+                    </div>
+                </div>
+                <div class="log-body" id="log-body">
+                    <div class="log-empty" id="log-empty">No requests yet. Click a button above to start.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <span>NexShop — connected to <b>API Failure Simulator</b></span>
+            <span id="footer-time"></span>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        const LOG_KEY = 'nexshop_log';
+        const STAT_KEY = 'nexshop_stats';
+
+        // ── Feature 3: Auth guard ──
+        const username = sessionStorage.getItem('nexshop_username');
+        if (!username) {
+            window.location.href = 'login.html';
+        } else {
+            // Feature 2: show username in header
+            document.getElementById('hdr-username').textContent = username;
+        }
+
+        // ── Feature 1: Logout ──
+        function logout() {
+            sessionStorage.removeItem('nexshop_username');
+            window.location.href = 'login.html';
+        }
+
+        // ── CO3: Live server stats polling every 5 seconds ──
+        async function pollStats() {
+            try {
+                const res = await fetch('http://localhost:5000/api/stats');
+                const data = await res.json();
+                const el = document.getElementById('hdr-uptime');
+                el.textContent = 'up ' + data.uptimeLabel;
+                el.style.color = 'var(--green)';
+            } catch {
+                const el = document.getElementById('hdr-uptime');
+                el.textContent = 'offline';
+                el.style.color = 'var(--red)';
+            }
+        }
+        pollStats();
+        setInterval(pollStats, 5000);
+
+        // ── Feature 4: Persistent stats ──
+        let stats = JSON.parse(localStorage.getItem(STAT_KEY) || '{"total":0,"success":0,"errors":0,"times":[]}');
+        renderStats();
+
+        function renderStats() {
+            const avg = stats.times.length
+                ? Math.round(stats.times.reduce((a, b) => a + b, 0) / stats.times.length)
+                : null;
+            document.getElementById('stat-total').textContent = stats.total;
+            document.getElementById('stat-success').textContent = stats.success;
+            document.getElementById('stat-errors').textContent = stats.errors;
+            document.getElementById('stat-avg').textContent = avg ? avg + 'ms' : '—';
+        }
+
+        function updateStats(elapsed, isSuccess) {
+            stats.total++;
+            if (isSuccess) stats.success++; else stats.errors++;
+            if (elapsed) stats.times.push(elapsed);
+            if (stats.times.length > 100) stats.times.shift(); // keep last 100
+            localStorage.setItem(STAT_KEY, JSON.stringify(stats));
+            renderStats();
+        }
+
+        // ── Feature 4: Persistent log ──
+        let logEntries = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+        renderLog();
+
+        function renderLog() {
+            const body = document.getElementById('log-body');
+            const empty = document.getElementById('log-empty');
+            if (logEntries.length === 0) {
+                body.innerHTML = '<div class="log-empty" id="log-empty">No requests yet. Click a button above to start.</div>';
+                return;
+            }
+            body.innerHTML = '';
+            logEntries.slice().reverse().forEach(e => {
+                const el = document.createElement('div');
+                el.className = 'log-entry';
+                el.innerHTML = `
+                    <span class="log-dot ${e.type}"></span>
+                    <span class="log-text">${e.message}${e.elapsed ? ` <b>(${e.elapsed}ms)</b>` : ''}</span>
+                    <span class="log-time-tag">${e.time}</span>`;
+                body.appendChild(el);
+            });
+        }
+
+        function addLog(type, message, elapsed) {
+            const entry = { type, message, elapsed, time: new Date().toLocaleTimeString() };
+            logEntries.push(entry);
+            if (logEntries.length > 30) logEntries.shift();
+            localStorage.setItem(LOG_KEY, JSON.stringify(logEntries));
+            renderLog();
+        }
+
+        function clearLog() {
+            logEntries = [];
+            localStorage.removeItem(LOG_KEY);
+            renderLog();
+        }
+
+        function exportLog() {
+            const text = logEntries.map(e => `[${e.time}] ${e.message}${e.elapsed ? ` (${e.elapsed}ms)` : ''}`).join('\n');
+            const blob = new Blob([text], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'nexshop-log.txt';
+            a.click();
+        }
+
+        // ── Delay progress ──
+        let rafMap = {};
+        function startDelayBar(id, stateEl) {
+            const wrap = document.createElement('div');
+            wrap.className = 'state-box';
+            wrap.innerHTML = `
+                <div class="skeleton">
+                    <div class="skel-line" style="width:80%"></div>
+                    <div class="skel-line" style="width:60%"></div>
+                    <div class="skel-line"></div>
+                </div>
+                <div class="loading-bar-wrap" style="margin-top:10px">
+                    <div class="loading-bar-labels">
+                        <span id="delay-label-${id}">Waiting for response…</span>
+                        <span id="delay-pct-${id}">0%</span>
+                    </div>
+                    <div class="loading-bar-track">
+                        <div class="loading-bar-fill" id="delay-fill-${id}" style="width:0%"></div>
+                    </div>
+                </div>`;
+            stateEl.innerHTML = '';
+            stateEl.appendChild(wrap);
+            const start = performance.now();
+            const tick = () => {
+                const elapsed = performance.now() - start;
+                const pct = Math.min((elapsed / 6000) * 100, 95);
+                const fill = document.getElementById(`delay-fill-${id}`);
+                const pctEl = document.getElementById(`delay-pct-${id}`);
+                const label = document.getElementById(`delay-label-${id}`);
+                if (fill) fill.style.width = pct + '%';
+                if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+                if (label) label.textContent = `Waiting… ${Math.round(elapsed)}ms`;
+                if (pct < 95) rafMap[id] = requestAnimationFrame(tick);
+            };
+            rafMap[id] = requestAnimationFrame(tick);
+        }
+
+        function stopDelayBar(id) {
+            cancelAnimationFrame(rafMap[id]);
+            const fill = document.getElementById(`delay-fill-${id}`);
+            const pctEl = document.getElementById(`delay-pct-${id}`);
+            if (fill) fill.style.width = '100%';
+            if (pctEl) pctEl.textContent = '100%';
+        }
+
+        // ── Main API call ──
+        async function callAPI(id, path, method, type, btn) {
+            const stateEl = document.getElementById(`state-${id}`);
+            btn.disabled = true;
+            addLog('pending', `<b>${method} ${path}</b> — request sent`, null);
+
+            if (type === 'delay') {
+                startDelayBar(id, stateEl);
+            } else {
+                stateEl.innerHTML = `
+                    <div class="state-box">
+                        <div class="skeleton">
+                            <div class="skel-line" style="width:70%"></div>
+                            <div class="skel-line" style="width:45%"></div>
+                        </div>
+                    </div>`;
+            }
+
+            const t0 = performance.now();
+            try {
+                const res = await fetch(`${API_BASE}${path}`, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const elapsed = Math.round(performance.now() - t0);
+                if (type === 'delay') stopDelayBar(id);
+                const data = await res.json().catch(() => ({}));
+                const isOk = res.ok;
+                updateStats(elapsed, isOk);
+
+                if (isOk) {
+                    stateEl.innerHTML = `
+                        <div class="state-box state-success">
+                            <div class="state-success-head"><span class="state-success-dot"></span>HTTP ${res.status} — Success</div>
+                            <div class="state-data">${JSON.stringify(data, null, 2)}</div>
+                            <div class="state-time">⏱ Response time: ${elapsed}ms</div>
+                        </div>`;
+                    addLog(elapsed > 1500 ? 'slow' : 'ok', `<b>${method} ${path}</b> → ${res.status} OK`, elapsed);
+                } else {
+                    stateEl.innerHTML = `
+                        <div class="state-box state-error">
+                            <div class="state-error-head"><span class="state-error-dot"></span>HTTP ${res.status} — Failed</div>
+                            <div class="state-error-msg">${data.error || data.message || 'Server returned an error'}</div>
+                            <div class="state-error-code">Response time: ${elapsed}ms</div>
+                        </div>
+                        <button class="retry-btn" onclick="callAPI('${id}','${path}','${method}','${type}',document.querySelector('#card-${id} .action-btn'))">↺ Retry Request</button>`;
+                    addLog('err', `<b>${method} ${path}</b> → ${res.status} Error`, elapsed);
+                }
+            } catch (err) {
+                const elapsed = Math.round(performance.now() - t0);
+                if (type === 'delay') stopDelayBar(id);
+                updateStats(elapsed, false);
+                stateEl.innerHTML = `
+                    <div class="state-box state-error">
+                        <div class="state-error-head"><span class="state-error-dot"></span>Connection Failed</div>
+                        <div class="state-error-msg">Cannot reach mock endpoint. Make sure the backend is running at localhost:5000 and the mock exists.</div>
+                        <div class="state-error-code">${err.message}</div>
+                    </div>
+                    <button class="retry-btn" onclick="callAPI('${id}','${path}','${method}','${type}',document.querySelector('#card-${id} .action-btn'))">↺ Retry Request</button>`;
+                addLog('err', `<b>${method} ${path}</b> — Connection refused`, null);
+            }
+            btn.disabled = false;
+        }
+
+        // Footer clock
+        function updateClock() { document.getElementById('footer-time').textContent = new Date().toLocaleTimeString(); }
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+
+</html>

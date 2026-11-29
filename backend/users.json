@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1781158689228,
+    "name": "Suhas",
+    "email": "suhas52@gmail.com",
+    "password": "$2b$10$A3/fB4Df1NIHD5crl1x4H.TAM5OdwaHuoGLWWSqeSk33te53dj.Ky",
+    "createdAt": "2026-06-11T06:18:09.228Z"
+  },
+  {
+    "id": 1781477577868,
+    "name": "Suhas Gowda",
+    "email": "suhas53@gmail.com",
+    "password": "$2b$10$vf5X.za05ii3L3fYN2pr.O5psAZvCclbIcHJyOOZHknetVskV/0qa",
+    "createdAt": "2026-06-14T22:52:57.868Z"
+  }
+]

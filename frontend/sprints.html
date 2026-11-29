@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexShop — Sprint Board</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #08050f;
+            --bg2: #0d0a18;
+            --surface: #110d1f;
+            --surface2: #16112a;
+            --border: #2a1f4a;
+            --border-hi: #4a2f8a;
+            --purple: #7c3aed;
+            --purple-b: #9d5ff5;
+            --purple-l: #c4b5fd;
+            --purple-dim: rgba(124, 58, 237, 0.15);
+            --purple-glow: rgba(124, 58, 237, 0.4);
+            --violet: #a855f7;
+            --green: #34d399;
+            --green-dim: rgba(52, 211, 153, 0.12);
+            --red: #f87171;
+            --red-dim: rgba(248, 113, 113, 0.12);
+            --amber: #fbbf24;
+            --amber-dim: rgba(251, 191, 36, 0.12);
+            --text: #e2d9f3;
+            --dim: #7c6fa0;
+            --muted: #3d2f60;
+            --sans: 'Outfit', sans-serif;
+            --mono: 'Fira Code', monospace;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 60% 40% at 20% 0%, rgba(124, 58, 237, 0.2) 0%, transparent 70%), radial-gradient(ellipse 40% 30% at 85% 90%, rgba(168, 85, 247, 0.13) 0%, transparent 60%);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(124, 58, 237, 0.18) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.45;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-hi);
+            border-radius: 3px;
+        }
+
+        .hdr {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: rgba(8, 5, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hdr::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple), var(--violet), transparent);
+        }
+
+        .hdr-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hdr-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 0 20px var(--purple-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .hdr-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .hdr-title span {
+            color: var(--purple-b);
+        }
+
+        .hdr-pill {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .hdr-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            font-size: 0.72rem;
+            color: var(--purple-l);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 5px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(124, 58, 237, 0.25);
+            color: #fff;
+        }
+
+        .main {
+            position: relative;
+            z-index: 1;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2.5rem;
+        }
+
+        .section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--dim);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            margin-top: 2.5rem;
+        }
+
+        .section-label:first-child {
+            margin-top: 0;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border), transparent);
+        }
+
+        /* Sprint summary */
+        .sprint-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 2.5rem;
+        }
+
+        @media(max-width:768px) {
+            .sprint-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .ss-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .ss-card:hover {
+            border-color: var(--border-hi);
+            transform: translateY(-2px);
+        }
+
+        .ss-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .ss-card.s1::before {
+            background: var(--purple);
+        }
+
+        .ss-card.s2::before {
+            background: var(--violet);
+        }
+
+        .ss-card.s3::before {
+            background: var(--green);
+        }
+
+        .ss-card.s4::before {
+            background: var(--amber);
+        }
+
+        .ss-num {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .ss-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .ss-items {
+            font-size: 0.72rem;
+            color: var(--dim);
+            font-family: var(--mono);
+        }
+
+        .ss-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--green);
+            margin-top: 8px;
+        }
+
+        /* Kanban board */
+        .kanban {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        @media(max-width:1024px) {
+            .kanban {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:600px) {
+            .kanban {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .kanban-col {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .kanban-col-head {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kanban-col-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .kanban-count {
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .col-s1 .kanban-col-title {
+            color: var(--purple-b);
+        }
+
+        .col-s1 .kanban-count {
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            color: var(--purple-b);
+        }
+
+        .col-s2 .kanban-col-title {
+            color: var(--violet);
+        }
+
+        .col-s2 .kanban-count {
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid #6b3fa0;
+            color: var(--violet);
+        }
+
+        .col-s3 .kanban-col-title {
+            color: var(--green);
+        }
+
+        .col-s3 .kanban-count {
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--green);
+        }
+
+        .col-s4 .kanban-col-title {
+            color: var(--amber);
+        }
+
+        .col-s4 .kanban-count {
+            background: var(--amber-dim);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: var(--amber);
+        }
+
+        .kanban-cards {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .task-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            transition: all 0.18s;
+        }
+
+        .task-card:hover {
+            border-color: var(--border-hi);
+            transform: translateX(3px);
+        }
+
+        .task-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .task-tags {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .task-tag {
+            font-size: 0.55rem;
+            font-family: var(--mono);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .tag-backend {
+            background: rgba(168, 85, 247, 0.15);
+            color: var(--violet);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .tag-frontend {
+            background: var(--green-dim);
+            color: var(--green);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .tag-auth {
+            background: var(--red-dim);
+            color: var(--red);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .tag-ui {
+            background: var(--purple-dim);
+            color: var(--purple-b);
+            border: 1px solid var(--border-hi);
+        }
+
+        .tag-data {
+            background: var(--amber-dim);
+            color: var(--amber);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .tag-testing {
+            background: rgba(52, 211, 153, 0.08);
+            color: #6ee7b7;
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        .task-co {
+            font-size: 0.55rem;
+            font-family: var(--mono);
+            color: var(--muted);
+        }
+
+        .task-done {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.6rem;
+            color: var(--green);
+            margin-top: 5px;
+        }
+
+        /* Burndown */
+        .burndown-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 1.5rem;
+        }
+
+        .burndown-title {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 20px;
+        }
+
+        .burndown-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 120px;
+        }
+
+        .burndown-bar-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .burndown-bar {
+            width: 100%;
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+            min-height: 4px;
+        }
+
+        .burndown-bar.ideal {
+            background: rgba(124, 58, 237, 0.3);
+            border: 1px solid var(--border-hi);
+        }
+
+        .burndown-bar.actual {
+            background: linear-gradient(180deg, var(--purple), var(--violet));
+            box-shadow: 0 0 10px var(--purple-dim);
+        }
+
+        .burndown-label {
+            font-size: 0.6rem;
+            font-family: var(--mono);
+            color: var(--dim);
+        }
+
+        .burndown-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.65rem;
+            color: var(--dim);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        /* Agile principles */
+        .principles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        @media(max-width:768px) {
+            .principles-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .principle-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.2s;
+        }
+
+        .principle-card:hover {
+            border-color: var(--border-hi);
+        }
+
+        .principle-icon {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .principle-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--purple-l);
+        }
+
+        .principle-desc {
+            font-size: 0.72rem;
+            color: var(--dim);
+            line-height: 1.6;
+        }
+
+        .principle-example {
+            font-size: 0.68rem;
+            font-family: var(--mono);
+            color: var(--purple-b);
+            margin-top: 8px;
+            padding: 6px 10px;
+            background: var(--purple-dim);
+            border-radius: 6px;
+            border: 1px solid var(--border-hi);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hdr">
+        <div class="hdr-left">
+            <div class="hdr-logo">🏃</div>
+            <div class="hdr-title">Nex<span>Shop</span></div>
+            <div class="hdr-pill">Sprint Board — CO3</div>
+        </div>
+        <div class="hdr-right">
+            <a class="nav-btn" href="index.html">⚡ Home</a>
+            <a class="nav-btn" href="App.html">← Back to App</a>
+            <a class="nav-btn" href="project.html">📋 Project</a>
+        </div>
+    </header>
+
+    <div class="main">
+
+        <!-- Sprint summary cards -->
+        <div class="sprint-summary">
+            <div class="ss-card s1">
+                <div class="ss-num">Sprint 1</div>
+                <div class="ss-title">Core Mock System</div>
+                <div class="ss-items">7 tasks delivered</div>
+                <div class="ss-status">✓ Completed</div>
+            </div>
+            <div class="ss-card s2">
+                <div class="ss-num">Sprint 2</div>
+                <div class="ss-title">Client App + UI</div>
+                <div class="ss-items">6 tasks delivered</div>
+                <div class="ss-status">✓ Completed</div>
+            </div>
+            <div class="ss-card s3">
+                <div class="ss-num">Sprint 3</div>
+                <div class="ss-title">Authentication</div>
+                <div class="ss-items">7 tasks delivered</div>
+                <div class="ss-status">✓ Completed</div>
+            </div>
+            <div class="ss-card s4">
+                <div class="ss-num">Sprint 4</div>
+                <div class="ss-title">Advanced + Docs</div>
+                <div class="ss-items">10 tasks delivered</div>
+                <div class="ss-status">✓ Completed</div>
+            </div>
+        </div>
+
+        <!-- Burndown -->
+        <div class="burndown-wrap">
+            <div class="burndown-title">Sprint Burndown — Story Points Remaining</div>
+            <div class="burndown-chart">
+                <div class="burndown-bar-wrap">
+                    <div class="burndown-bar ideal" style="height:100%"></div>
+                    <div class="burndown-label">Start</div>
+                </div>
+                <div class="burndown-bar-wrap">
+                    <div class="burndown-bar actual" style="height:75%"></div>
+                    <div class="burndown-label">S1 End</div>
+                </div>
+                <div class="burndown-bar-wrap">
+                    <div class="burndown-bar ideal" style="height:55%"></div>
+                    <div class="burndown-label"></div>
+                </div>
+                <div class="burndown-bar-wrap">
+                    <div class="burndown-bar actual" style="height:50%"></div>
+                    <div class="burndown-label">S2 End</div>
+                </div>
+                <div class="burndown-bar-wrap">
+                    <div class="burndown-bar ideal" style="height:30%"></div>
+                    <div class="burndown-label"></div>
+                </div>
+                <div class="burndown-bar-wrap">
+                    <div class="burndown-bar actual" style="height:28%"></div>
+                    <div class="burndown-label">S3 End</div>
+                </div>
+                <div class="burndown-bar-wrap">
+                    <div class="burndown-bar ideal" style="height:10%"></div>
+                    <div class="burndown-label"></div>
+                </div>
+                <div class="burndown-bar-wrap">
+                    <div class="burndown-bar actual" style="height:4%"></div>
+                    <div class="burndown-label">S4 End</div>
+                </div>
+            </div>
+            <div class="burndown-legend">
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:rgba(124,58,237,0.3);border:1px solid var(--border-hi)">
+                    </div>Ideal burndown
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:var(--purple)"></div>Actual burndown
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanban board -->
+        <div class="section-label">Kanban Sprint Board — All Tasks</div>
+        <div class="kanban">
+
+            <!-- Sprint 1 -->
+            <div class="kanban-col col-s1">
+                <div class="kanban-col-head">
+                    <div class="kanban-col-title">Sprint 1</div>
+                    <div class="kanban-count">7 tasks</div>
+                </div>
+                <div class="kanban-cards">
+                    <div class="task-card">
+                        <div class="task-title">Setup Node.js + Express server</div>
+                        <div class="task-tags"><span class="task-tag tag-backend">Backend</span></div>
+                        <div class="task-co">CO2, CO3</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Create POST /api/create-mock endpoint</div>
+                        <div class="task-tags"><span class="task-tag tag-backend">Backend</span></div>
+                        <div class="task-co">CO2, CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Dynamic route registration in Express</div>
+                        <div class="task-tags"><span class="task-tag tag-backend">Backend</span></div>
+                        <div class="task-co">CO2, CO3</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Mock persistence to mocks.json</div>
+                        <div class="task-tags"><span class="task-tag tag-data">Data</span></div>
+                        <div class="task-co">CO1, CO5</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">React Simulator UI — dark purple theme</div>
+                        <div class="task-tags"><span class="task-tag tag-frontend">Frontend</span><span
+                                class="task-tag tag-ui">UI</span></div>
+                        <div class="task-co">CO2</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Success / Delay / Error type selector</div>
+                        <div class="task-tags"><span class="task-tag tag-ui">UI</span></div>
+                        <div class="task-co">CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Delay slider (0–10000ms)</div>
+                        <div class="task-tags"><span class="task-tag tag-ui">UI</span></div>
+                        <div class="task-co">CO3, CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sprint 2 -->
+            <div class="kanban-col col-s2">
+                <div class="kanban-col-head">
+                    <div class="kanban-col-title">Sprint 2</div>
+                    <div class="kanban-count">6 tasks</div>
+                </div>
+                <div class="kanban-cards">
+                    <div class="task-card">
+                        <div class="task-title">NexShop App.html — 6 API scenario cards</div>
+                        <div class="task-tags"><span class="task-tag tag-frontend">Frontend</span></div>
+                        <div class="task-co">CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Skeleton loading screen during delays</div>
+                        <div class="task-tags"><span class="task-tag tag-ui">UI</span></div>
+                        <div class="task-co">CO3, CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Real-time progress bar (requestAnimationFrame)</div>
+                        <div class="task-tags"><span class="task-tag tag-ui">UI</span></div>
+                        <div class="task-co">CO3</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Success / Error state display on cards</div>
+                        <div class="task-tags"><span class="task-tag tag-frontend">Frontend</span></div>
+                        <div class="task-co">CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Retry button on error responses</div>
+                        <div class="task-tags"><span class="task-tag tag-ui">UI</span></div>
+                        <div class="task-co">CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Activity log with timestamps</div>
+                        <div class="task-tags"><span class="task-tag tag-frontend">Frontend</span></div>
+                        <div class="task-co">CO4, CO5</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sprint 3 -->
+            <div class="kanban-col col-s3">
+                <div class="kanban-col-head">
+                    <div class="kanban-col-title">Sprint 3</div>
+                    <div class="kanban-count">7 tasks</div>
+                </div>
+                <div class="kanban-cards">
+                    <div class="task-card">
+                        <div class="task-title">register.html — Name, Email, Password form</div>
+                        <div class="task-tags"><span class="task-tag tag-auth">Auth</span><span
+                                class="task-tag tag-frontend">Frontend</span></div>
+                        <div class="task-co">CO1, CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">POST /api/register — save to users.json</div>
+                        <div class="task-tags"><span class="task-tag tag-auth">Auth</span><span
+                                class="task-tag tag-backend">Backend</span></div>
+                        <div class="task-co">CO1, CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">login.html + POST /api/login</div>
+                        <div class="task-tags"><span class="task-tag tag-auth">Auth</span></div>
+                        <div class="task-co">CO1, CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">welcome.html — post-login landing</div>
+                        <div class="task-tags"><span class="task-tag tag-frontend">Frontend</span></div>
+                        <div class="task-co">CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Auth guard on App.html (sessionStorage)</div>
+                        <div class="task-tags"><span class="task-tag tag-auth">Auth</span></div>
+                        <div class="task-co">CO1, CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">MongoDB Atlas → JSON file migration</div>
+                        <div class="task-tags"><span class="task-tag tag-data">Data</span></div>
+                        <div class="task-co">CO5</div>
+                        <div class="task-done">✓ Done (risk R-01)</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Auto-redirect after registration (5s)</div>
+                        <div class="task-tags"><span class="task-tag tag-ui">UI</span></div>
+                        <div class="task-co">CO1</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sprint 4 -->
+            <div class="kanban-col col-s4">
+                <div class="kanban-col-head">
+                    <div class="kanban-col-title">Sprint 4</div>
+                    <div class="kanban-count">10 tasks</div>
+                </div>
+                <div class="kanban-cards">
+                    <div class="task-card">
+                        <div class="task-title">Custom response headers in mock creator</div>
+                        <div class="task-tags"><span class="task-tag tag-backend">Backend</span><span
+                                class="task-tag tag-ui">UI</span></div>
+                        <div class="task-co">CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Mock toggle enable/disable (503)</div>
+                        <div class="task-tags"><span class="task-tag tag-backend">Backend</span></div>
+                        <div class="task-co">CO4, CO5</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Export mocks as JSON file</div>
+                        <div class="task-tags"><span class="task-tag tag-backend">Backend</span></div>
+                        <div class="task-co">CO5</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Import mocks from JSON file</div>
+                        <div class="task-tags"><span class="task-tag tag-backend">Backend</span></div>
+                        <div class="task-co">CO5</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">analytics.html with Chart.js</div>
+                        <div class="task-tags"><span class="task-tag tag-frontend">Frontend</span></div>
+                        <div class="task-co">CO4, CO5</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Persistent log + stats (localStorage)</div>
+                        <div class="task-tags"><span class="task-tag tag-data">Data</span></div>
+                        <div class="task-co">CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">testcases.html — 24 formal test cases</div>
+                        <div class="task-tags"><span class="task-tag tag-testing">Testing</span></div>
+                        <div class="task-co">CO4</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">architecture.html — UML diagrams</div>
+                        <div class="task-tags"><span class="task-tag tag-ui">Docs</span></div>
+                        <div class="task-co">CO2</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">project.html — Risk register + COCOMO</div>
+                        <div class="task-tags"><span class="task-tag tag-ui">Docs</span></div>
+                        <div class="task-co">CO5</div>
+                        <div class="task-done">✓ Done</div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-title">Fix route ordering bug (export/toggle)</div>
+                        <div class="task-tags"><span class="task-tag tag-backend">Backend</span></div>
+                        <div class="task-co">CO5</div>
+                        <div class="task-done">✓ Done (risk R-02)</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Agile principles -->
+        <div class="section-label">Agile Principles Applied in This Project</div>
+        <div class="principles-grid">
+            <div class="principle-card">
+                <div class="principle-icon">🔄</div>
+                <div class="principle-title">Iterative Development</div>
+                <div class="principle-desc">Built the project in 4 short sprints, each delivering a working increment.
+                    Never waited for everything to be planned before starting.</div>
+                <div class="principle-example">v1.0 → v1.1 → v1.2 → v1.3 → v1.4</div>
+            </div>
+            <div class="principle-card">
+                <div class="principle-icon">⚡</div>
+                <div class="principle-title">Working Software First</div>
+                <div class="principle-desc">After Sprint 1, the mock system was already fully functional. Documentation
+                    and advanced features came after the core worked.</div>
+                <div class="principle-example">mock creation worked in week 1</div>
+            </div>
+            <div class="principle-card">
+                <div class="principle-icon">🔧</div>
+                <div class="principle-title">Responding to Change</div>
+                <div class="principle-desc">When MongoDB Atlas failed due to network restrictions, immediately pivoted
+                    to JSON file storage without derailing the project timeline.</div>
+                <div class="principle-example">MongoDB → users.json in 1 session</div>
+            </div>
+            <div class="principle-card">
+                <div class="principle-icon">🧪</div>
+                <div class="principle-title">Continuous Testing</div>
+                <div class="principle-desc">Each feature was tested immediately after building. Bugs like route ordering
+                    were caught during the same sprint they were introduced.</div>
+                <div class="principle-example">24 test cases validated per sprint</div>
+            </div>
+            <div class="principle-card">
+                <div class="principle-icon">👤</div>
+                <div class="principle-title">Customer Collaboration</div>
+                <div class="principle-desc">Features were refined based on actual usage — the 5-second redirect,
+                    persistent log, and analytics were added based on real feedback.</div>
+                <div class="principle-example">redirect 2s → 5s after feedback</div>
+            </div>
+            <div class="principle-card">
+                <div class="principle-icon">📦</div>
+                <div class="principle-title">Small, Shippable Increments</div>
+                <div class="principle-desc">Each sprint produced a shippable version. Sprint 2 could be demoed
+                    independently. Sprint 3 added auth without breaking Sprint 2 features.</div>
+                <div class="principle-example">each sprint = deployable product</div>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>

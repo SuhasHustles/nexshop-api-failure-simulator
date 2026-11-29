@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexShop — Project Management</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #08050f;
+            --bg2: #0d0a18;
+            --surface: #110d1f;
+            --surface2: #16112a;
+            --border: #2a1f4a;
+            --border-hi: #4a2f8a;
+            --purple: #7c3aed;
+            --purple-b: #9d5ff5;
+            --purple-l: #c4b5fd;
+            --purple-dim: rgba(124, 58, 237, 0.15);
+            --purple-glow: rgba(124, 58, 237, 0.4);
+            --violet: #a855f7;
+            --green: #34d399;
+            --green-dim: rgba(52, 211, 153, 0.12);
+            --red: #f87171;
+            --red-dim: rgba(248, 113, 113, 0.12);
+            --amber: #fbbf24;
+            --amber-dim: rgba(251, 191, 36, 0.12);
+            --text: #e2d9f3;
+            --dim: #7c6fa0;
+            --muted: #3d2f60;
+            --sans: 'Outfit', sans-serif;
+            --mono: 'Fira Code', monospace;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 60% 40% at 20% 0%, rgba(124, 58, 237, 0.2) 0%, transparent 70%), radial-gradient(ellipse 40% 30% at 85% 90%, rgba(168, 85, 247, 0.13) 0%, transparent 60%);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(124, 58, 237, 0.18) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.45;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-hi);
+            border-radius: 3px;
+        }
+
+        .hdr {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 64px;
+            background: rgba(8, 5, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hdr::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple), var(--violet), transparent);
+        }
+
+        .hdr-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hdr-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--purple), var(--violet));
+            box-shadow: 0 0 20px var(--purple-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .hdr-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .hdr-title span {
+            color: var(--purple-b);
+        }
+
+        .hdr-pill {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .hdr-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            font-size: 0.72rem;
+            color: var(--purple-l);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 5px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(124, 58, 237, 0.25);
+            color: #fff;
+        }
+
+        .main {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem;
+        }
+
+        .section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--dim);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            margin-top: 2.5rem;
+        }
+
+        .section-label:first-child {
+            margin-top: 0;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border), transparent);
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-head {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-head-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .panel-head-co {
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            color: var(--purple-b);
+            margin-left: auto;
+        }
+
+        .panel-body {
+            padding: 24px;
+        }
+
+        /* Project overview cards */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 2rem;
+        }
+
+        @media(max-width:768px) {
+            .overview-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .ov-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ov-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .ov-card.p::before {
+            background: linear-gradient(90deg, var(--purple), var(--violet));
+        }
+
+        .ov-card.g::before {
+            background: linear-gradient(90deg, var(--green), #10b981);
+        }
+
+        .ov-card.a::before {
+            background: linear-gradient(90deg, var(--amber), #f59e0b);
+        }
+
+        .ov-card.r::before {
+            background: linear-gradient(90deg, var(--red), #dc2626);
+        }
+
+        .ov-icon {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .ov-label {
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .ov-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .ov-sub {
+            font-size: 0.65rem;
+            color: var(--dim);
+            margin-top: 3px;
+            font-family: var(--mono);
+        }
+
+        /* Tables */
+        .pm-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .pm-table th {
+            padding: 12px 14px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--dim);
+            text-align: left;
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pm-table td {
+            padding: 13px 14px;
+            font-size: 0.78rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            line-height: 1.5;
+        }
+
+        .pm-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pm-table tr:hover td {
+            background: rgba(124, 58, 237, 0.04);
+        }
+
+        /* Risk badges */
+        .risk-high {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--red-dim);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: var(--red);
+        }
+
+        .risk-med {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--amber-dim);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: var(--amber);
+        }
+
+        .risk-low {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-family: var(--mono);
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--green);
+        }
+
+        .status-resolved {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.62rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--green-dim);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--green);
+            font-family: var(--mono);
+        }
+
+        .status-monitored {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.62rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--amber-dim);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: var(--amber);
+            font-family: var(--mono);
+        }
+
+        /* Effort table */
+        .effort-bar {
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 4px;
+        }
+
+        .effort-est {
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+        }
+
+        .effort-act {
+            background: var(--amber-dim);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .over {
+            color: var(--red);
+        }
+
+        .under {
+            color: var(--green);
+        }
+
+        /* Changelog */
+        .changelog {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .cl-item {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 20px;
+            position: relative;
+            padding-bottom: 24px;
+        }
+
+        .cl-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .cl-item::before {
+            content: '';
+            position: absolute;
+            left: 86px;
+            top: 24px;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .cl-item:last-child::before {
+            display: none;
+        }
+
+        .cl-version {
+            text-align: right;
+        }
+
+        .cl-ver-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-family: var(--mono);
+            font-weight: 700;
+            color: var(--purple-b);
+            background: var(--purple-dim);
+            border: 1px solid var(--border-hi);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .cl-dot {
+            position: absolute;
+            left: 80px;
+            top: 8px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--purple);
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 10px var(--purple-glow);
+        }
+
+        .cl-content {
+            padding-left: 20px;
+        }
+
+        .cl-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .cl-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .cl-features li {
+            font-size: 0.72rem;
+            color: var(--dim);
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .cl-features li::before {
+            content: '→';
+            color: var(--purple-b);
+            flex-shrink: 0;
+        }
+
+        /* Stakeholder */
+        .stake-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        @media(max-width:768px) {
+            .stake-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stake-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .stake-role {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stake-name {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .stake-desc {
+            font-size: 0.7rem;
+            color: var(--dim);
+            line-height: 1.5;
+        }
+
+        /* COCOMO */
+        .cocomo-box {
+            background: var(--bg2);
+            border: 1px solid var(--border-hi);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            line-height: 1.9;
+            color: var(--purple-l);
+        }
+
+        .cocomo-box b {
+            color: var(--amber);
+        }
+
+        .cocomo-box .result {
+            color: var(--green);
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-top: 8px;
+            border-top: 1px solid var(--border);
+            padding-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hdr">
+        <div class="hdr-left">
+            <div class="hdr-logo">📋</div>
+            <div class="hdr-title">Nex<span>Shop</span></div>
+            <div class="hdr-pill">Project Management — CO5</div>
+        </div>
+        <div class="hdr-right">
+            <a class="nav-btn" href="index.html">⚡ Home</a>
+            <a class="nav-btn" href="App.html">← Back to App</a>
+            <a class="nav-btn" href="sprints.html">🏃 Sprints</a>
+        </div>
+    </header>
+
+    <div class="main">
+
+        <!-- Overview -->
+        <div class="overview-grid">
+            <div class="ov-card p">
+                <div class="ov-icon">📅</div>
+                <div class="ov-label">Project Duration</div>
+                <div class="ov-val" style="color:var(--purple-b)">4 Weeks</div>
+                <div class="ov-sub">April 2026</div>
+            </div>
+            <div class="ov-card g">
+                <div class="ov-icon">✓</div>
+                <div class="ov-label">Features Delivered</div>
+                <div class="ov-val" style="color:var(--green)">8</div>
+                <div class="ov-sub">all planned features</div>
+            </div>
+            <div class="ov-card a">
+                <div class="ov-icon">⏱</div>
+                <div class="ov-label">Total Effort</div>
+                <div class="ov-val" style="color:var(--amber)">11 hrs</div>
+                <div class="ov-sub">estimated 8 hrs</div>
+            </div>
+            <div class="ov-card r">
+                <div class="ov-icon">⚠</div>
+                <div class="ov-label">Risks Identified</div>
+                <div class="ov-val" style="color:var(--red)">5</div>
+                <div class="ov-sub">all mitigated</div>
+            </div>
+        </div>
+
+        <!-- Risk Register -->
+        <div class="section-label">1. Risk Register</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Risk Identification, Assessment and Mitigation</div>
+                <div class="panel-head-co">CO5 — Risk Management</div>
+            </div>
+            <div class="panel-body" style="padding:0">
+                <table class="pm-table">
+                    <thead>
+                        <tr>
+                            <th>Risk ID</th>
+                            <th>Risk Description</th>
+                            <th>Probability</th>
+                            <th>Impact</th>
+                            <th>Mitigation Strategy</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-family:var(--mono);color:var(--purple-b)">R-01</td>
+                            <td><b>MongoDB Atlas blocked by college network</b><br><small style="color:var(--dim)">Port
+                                    27017 blocked by institution firewall</small></td>
+                            <td><span class="risk-high">High</span></td>
+                            <td><span class="risk-high">High</span></td>
+                            <td style="color:var(--dim)">Switched to JSON file storage (users.json) — zero external
+                                dependency, works on any network</td>
+                            <td><span class="status-resolved">✓ Resolved</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-family:var(--mono);color:var(--purple-b)">R-02</td>
+                            <td><b>Express route ordering conflict</b><br><small
+                                    style="color:var(--dim)">/api/mocks/export matched by /api/mocks GET route
+                                    first</small></td>
+                            <td><span class="risk-med">Medium</span></td>
+                            <td><span class="risk-high">High</span></td>
+                            <td style="color:var(--dim)">Reordered routes in server.js — specific routes (/export,
+                                /toggle, /import) registered before generic (/api/mocks)</td>
+                            <td><span class="status-resolved">✓ Resolved</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-family:var(--mono);color:var(--purple-b)">R-03</td>
+                            <td><b>sessionStorage cleared on tab close</b><br><small style="color:var(--dim)">User loses
+                                    session when browser tab is closed</small></td>
+                            <td><span class="risk-med">Medium</span></td>
+                            <td><span class="risk-low">Low</span></td>
+                            <td style="color:var(--dim)">Expected behavior for session management — documented as a
+                                security feature not a bug. User simply logs in again.</td>
+                            <td><span class="status-monitored">⚠ Accepted</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-family:var(--mono);color:var(--purple-b)">R-04</td>
+                            <td><b>Mock routes cannot be unregistered from Express</b><br><small
+                                    style="color:var(--dim)">Express has no native route removal API</small></td>
+                            <td><span class="risk-high">High</span></td>
+                            <td><span class="risk-med">Medium</span></td>
+                            <td style="color:var(--dim)">Implemented enabled/disabled flag — routes stay registered but
+                                check flag at runtime. Returns 503 when disabled.</td>
+                            <td><span class="status-resolved">✓ Resolved</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-family:var(--mono);color:var(--purple-b)">R-05</td>
+                            <td><b>CORS errors from Live Server origin</b><br><small style="color:var(--dim)">HTML files
+                                    at 127.0.0.1:5500 calling API at localhost:5000</small></td>
+                            <td><span class="risk-low">Low</span></td>
+                            <td><span class="risk-med">Medium</span></td>
+                            <td style="color:var(--dim)">Added cors() middleware with wildcard origin in server.js — all
+                                origins allowed in development mode</td>
+                            <td><span class="status-resolved">✓ Resolved</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Effort Estimation -->
+        <div class="section-label">2. Effort Estimation vs Actual</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Feature-wise Effort Tracking</div>
+                <div class="panel-head-co">CO5 — Project Planning</div>
+            </div>
+            <div class="panel-body" style="padding:0">
+                <table class="pm-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Estimated Hours</th>
+                            <th>Actual Hours</th>
+                            <th>Variance</th>
+                            <th>Reason for Variance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>Basic mock creation (GET/POST)</b></td>
+                            <td>3 hrs</td>
+                            <td>4 hrs</td>
+                            <td><span class="over">+1 hr</span></td>
+                            <td style="color:var(--dim)">Route registration logic more complex than anticipated</td>
+                        </tr>
+                        <tr>
+                            <td><b>Delay simulation + progress bar</b></td>
+                            <td>1 hr</td>
+                            <td>1 hr</td>
+                            <td style="color:var(--green)">On time</td>
+                            <td style="color:var(--dim)">requestAnimationFrame worked as expected</td>
+                        </tr>
+                        <tr>
+                            <td><b>Auth system (register + login)</b></td>
+                            <td>2 hrs</td>
+                            <td>3 hrs</td>
+                            <td><span class="over">+1 hr</span></td>
+                            <td style="color:var(--dim)">MongoDB Atlas failed — switched to JSON storage, required
+                                refactoring</td>
+                        </tr>
+                        <tr>
+                            <td><b>NexShop client app (App.html)</b></td>
+                            <td>1 hr</td>
+                            <td>1 hr</td>
+                            <td style="color:var(--green)">On time</td>
+                            <td style="color:var(--dim)">Straightforward HTML/CSS/JS implementation</td>
+                        </tr>
+                        <tr>
+                            <td><b>Analytics dashboard</b></td>
+                            <td>2 hrs</td>
+                            <td>2 hrs</td>
+                            <td style="color:var(--green)">On time</td>
+                            <td style="color:var(--dim)">Chart.js integration was smooth</td>
+                        </tr>
+                        <tr>
+                            <td><b>Export / Import / Toggle features</b></td>
+                            <td>1 hr</td>
+                            <td>2 hrs</td>
+                            <td><span class="over">+1 hr</span></td>
+                            <td style="color:var(--dim)">Route ordering bug caused extra debugging time</td>
+                        </tr>
+                        <tr style="background:rgba(124,58,237,0.06)">
+                            <td><b style="color:var(--purple-b)">TOTAL</b></td>
+                            <td><b>10 hrs</b></td>
+                            <td><b>13 hrs</b></td>
+                            <td><span class="over">+3 hrs (30% overrun)</span></td>
+                            <td style="color:var(--dim)">Mainly due to MongoDB failure and route ordering bug</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COCOMO -->
+        <div class="section-label">3. COCOMO Cost Estimation Model</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Basic COCOMO Calculation</div>
+                <div class="panel-head-co">CO5 — Cost Modeling</div>
+            </div>
+            <div class="panel-body">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <div class="cocomo-box">
+                        <b>// Basic COCOMO — Organic Mode</b><br>
+                        Project Type: <b>Organic</b> (small team, familiar tools)<br><br>
+                        Lines of Code (LOC): <b>~2800 lines</b><br>
+                        KLOC = <b>2.8</b><br><br>
+                        Effort = <b>2.4 × (KLOC)^1.05</b><br>
+                        Effort = 2.4 × (2.8)^1.05<br>
+                        Effort = 2.4 × 2.96<br>
+                        <div class="result">Effort ≈ <b>7.1 Person-Months</b></div>
+                    </div>
+                    <div class="cocomo-box">
+                        <b>// Development Time</b><br><br>
+                        Duration = <b>2.5 × (Effort)^0.38</b><br>
+                        Duration = 2.5 × (7.1)^0.38<br>
+                        Duration = 2.5 × 2.04<br>
+                        <div class="result">Duration ≈ <b>5.1 Months</b></div>
+                        <br>
+                        <b>// Team Size</b><br>
+                        Team = Effort / Duration<br>
+                        Team = 7.1 / 5.1<br>
+                        <div class="result">Team Size ≈ <b>1–2 Developers</b></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stakeholders -->
+        <div class="section-label">4. Stakeholders</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Project Stakeholders</div>
+                <div class="panel-head-co">CO5 — Project Management</div>
+            </div>
+            <div class="panel-body">
+                <div class="stake-grid">
+                    <div class="stake-card">
+                        <div class="stake-role">Developer</div>
+                        <div class="stake-name">Suhas 👨‍💻</div>
+                        <div class="stake-desc">Built the full system — backend, frontend, auth, simulator, analytics.
+                            Responsible for all design and implementation decisions.</div>
+                    </div>
+                    <div class="stake-card">
+                        <div class="stake-role">End User / Tester</div>
+                        <div class="stake-name">Software Developers 🧑‍💼</div>
+                        <div class="stake-desc">Frontend/full-stack developers who use the simulator to test how their
+                            apps handle API failures before deploying to production.</div>
+                    </div>
+                    <div class="stake-card">
+                        <div class="stake-role">Academic Evaluator</div>
+                        <div class="stake-name">Course Faculty 🎓</div>
+                        <div class="stake-desc">Evaluates the project against CO1–CO5 outcomes. Expects demonstration of
+                            SE principles, architecture, testing, and project management.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Changelog -->
+        <div class="section-label">5. Project Changelog</div>
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-head-title">Version History</div>
+                <div class="panel-head-co">CO5 — Planning</div>
+            </div>
+            <div class="panel-body">
+                <div class="changelog">
+                    <div class="cl-item">
+                        <div class="cl-version"><span class="cl-ver-badge">v1.0</span></div>
+                        <div class="cl-dot"></div>
+                        <div class="cl-content">
+                            <div class="cl-title">Core Mock System</div>
+                            <ul class="cl-features">
+                                <li>Basic mock endpoint creation (GET, POST)</li>
+                                <li>Success, Delay, Error response types</li>
+                                <li>JSON response body configuration</li>
+                                <li>Mocks saved to mocks.json (persistence)</li>
+                                <li>React simulator UI with dark purple theme</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="cl-item">
+                        <div class="cl-version"><span class="cl-ver-badge">v1.1</span></div>
+                        <div class="cl-dot"></div>
+                        <div class="cl-content">
+                            <div class="cl-title">NexShop Client App</div>
+                            <ul class="cl-features">
+                                <li>App.html — 6 API scenario cards</li>
+                                <li>Skeleton loading screens during delays</li>
+                                <li>Progress bar for delay simulation</li>
+                                <li>Activity log for request history</li>
+                                <li>Retry button on error responses</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="cl-item">
+                        <div class="cl-version"><span class="cl-ver-badge">v1.2</span></div>
+                        <div class="cl-dot"></div>
+                        <div class="cl-content">
+                            <div class="cl-title">Authentication System</div>
+                            <ul class="cl-features">
+                                <li>register.html — Name, Email, Password form</li>
+                                <li>login.html — credential validation</li>
+                                <li>welcome.html — post-login landing page</li>
+                                <li>Users stored in users.json (switched from MongoDB Atlas)</li>
+                                <li>Auth guard on App.html (sessionStorage check)</li>
+                                <li>Auto-redirect after registration (5 seconds)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="cl-item">
+                        <div class="cl-version"><span class="cl-ver-badge">v1.3</span></div>
+                        <div class="cl-dot"></div>
+                        <div class="cl-content">
+                            <div class="cl-title">Advanced Features</div>
+                            <ul class="cl-features">
+                                <li>Custom response headers in mock creation</li>
+                                <li>Mock enable/disable toggle (503 when disabled)</li>
+                                <li>Export mocks as JSON file</li>
+                                <li>Import mocks from JSON file</li>
+                                <li>Persistent activity log (localStorage)</li>
+                                <li>Persistent stats (localStorage)</li>
+                                <li>Username shown in App.html header</li>
+                                <li>Sign Out button in App.html</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="cl-item">
+                        <div class="cl-version"><span class="cl-ver-badge">v1.4</span></div>
+                        <div class="cl-dot"></div>
+                        <div class="cl-content">
+                            <div class="cl-title">Analytics & Documentation</div>
+                            <ul class="cl-features">
+                                <li>analytics.html — Chart.js response time line chart</li>
+                                <li>analytics.html — Success vs error doughnut chart</li>
+                                <li>testcases.html — 24 formal test cases with pass/fail</li>
+                                <li>architecture.html — 3-tier, UML use case, sequence, component diagrams</li>
+                                <li>project.html — Risk register, effort estimation, COCOMO</li>
+                                <li>sprints.html — Agile sprint board</li>
+                                <li>Fixed route ordering bug (export/toggle/import)</li>
+                                <li>Live server stats via /api/stats endpoint</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>

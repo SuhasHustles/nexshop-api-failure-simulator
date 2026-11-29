@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexShop — Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #08050f; --bg2: #0d0a18; --surface: #110d1f; --surface2: #16112a;
+      --border: #2a1f4a; --border-hi: #4a2f8a;
+      --purple: #7c3aed; --purple-b: #9d5ff5; --purple-l: #c4b5fd;
+      --purple-dim: rgba(124,58,237,0.15); --purple-glow: rgba(124,58,237,0.4);
+      --violet: #a855f7;
+      --green: #34d399; --green-dim: rgba(52,211,153,0.12);
+      --red: #f87171; --red-dim: rgba(248,113,113,0.12);
+      --text: #e2d9f3; --dim: #7c6fa0; --muted: #3d2f60;
+      --sans: 'Outfit', sans-serif; --mono: 'Fira Code', monospace;
+    }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg); color: var(--text); font-family: var(--sans);
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+      display: flex; flex-direction: column; overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 0%, rgba(124,58,237,0.22) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 85% 90%, rgba(168,85,247,0.15) 0%, transparent 60%);
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: radial-gradient(circle, rgba(124,58,237,0.18) 1px, transparent 1px);
+      background-size: 28px 28px; opacity: 0.45;
+    }
+    .hdr {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem; height: 64px;
+      background: rgba(8,5,15,0.85); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .hdr::after {
+      content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple), var(--violet), transparent);
+    }
+    .hdr-left { display: flex; align-items: center; gap: 12px; }
+    .hdr-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--purple), var(--violet));
+      box-shadow: 0 0 20px var(--purple-glow);
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .hdr-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; }
+    .hdr-title span { color: var(--purple-b); }
+    .hdr-pill {
+      font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted); background: var(--surface2);
+      border: 1px solid var(--border); padding: 2px 10px; border-radius: 20px;
+    }
+    .nav-link {
+      font-size: 0.75rem; color: var(--purple-l);
+      background: var(--purple-dim); border: 1px solid var(--border-hi);
+      padding: 6px 16px; border-radius: 20px; text-decoration: none; transition: all 0.2s;
+    }
+    .nav-link:hover { background: rgba(124,58,237,0.25); color: #fff; }
+    .main {
+      position: relative; z-index: 1; flex: 1;
+      display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem;
+    }
+    .card {
+      width: 100%; max-width: 460px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden; position: relative;
+    }
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple-b), transparent);
+    }
+    .card-head {
+      padding: 28px 32px 20px; text-align: center;
+      border-bottom: 1px solid var(--border); background: var(--surface2);
+    }
+    .card-icon {
+      width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 16px;
+      background: linear-gradient(135deg, var(--purple), var(--violet));
+      box-shadow: 0 0 30px var(--purple-glow);
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    }
+    .card-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .card-subtitle { font-size: 0.78rem; color: var(--dim); line-height: 1.6; }
+    .card-body { padding: 28px 32px; }
+    .field { margin-bottom: 18px; }
+    .label {
+      display: block; font-size: 0.68rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--dim); margin-bottom: 8px;
+    }
+    .req { color: #ec4899; }
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 0.9rem; color: var(--muted); pointer-events: none;
+    }
+    input {
+      width: 100%; background: var(--bg2); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--mono); font-size: 0.85rem;
+      padding: 12px 14px 12px 40px; border-radius: 10px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-dim); background: var(--surface); }
+    input::placeholder { color: var(--muted); }
+    input.err-input { border-color: var(--red); }
+    .field-err { font-size: 0.68rem; color: var(--red); font-family: var(--mono); margin-top: 5px; display: none; }
+    .submit-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--purple) 0%, var(--violet) 100%);
+      color: #fff; font-family: var(--sans); font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; margin-top: 6px;
+      box-shadow: 0 4px 24px var(--purple-glow); transition: all 0.2s;
+    }
+    .submit-btn:hover:not(:disabled) { box-shadow: 0 6px 32px rgba(124,58,237,0.6); transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .msg {
+      margin-top: 16px; padding: 12px 16px; border-radius: 10px;
+      font-size: 0.78rem; line-height: 1.5; font-family: var(--mono);
+      border-left: 3px solid; display: none;
+    }
+    .msg.show { display: block; }
+    .msg.ok  { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+    .msg.err { background: var(--red-dim);   border-color: var(--red);   color: var(--red); }
+    .card-foot {
+      padding: 16px 32px 24px; text-align: center;
+      font-size: 0.78rem; color: var(--dim);
+    }
+    .card-foot a { color: var(--purple-l); text-decoration: none; font-weight: 600; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      display: inline-block; width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.65s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    /* ── Spinner panel ── */
+    #step-spinner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 32px;
+      gap: 18px;
+      text-align: center;
+    }
+    .spin-ring-wrap { position: relative; width: 110px; height: 110px; }
+    .spin-ring-wrap svg { position: absolute; top: 0; left: 0; }
+    .spin-icon {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.2rem; transition: all 0.4s;
+    }
+    .spin-title { font-size: 1.15rem; font-weight: 700; color: var(--purple-l); min-height: 1.6em; }
+    .spin-sub   { font-size: 0.75rem; font-family: var(--mono); color: var(--dim); min-height: 1.4em; }
+    .spin-bar-track {
+      width: 100%; max-width: 260px; height: 6px;
+      background: var(--border); border-radius: 3px; overflow: hidden;
+    }
+    .spin-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--purple), var(--green));
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    .spin-count { font-size: 0.65rem; font-family: var(--mono); color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .login-btn {
+      display: none; margin-top: 8px;
+      padding: 13px 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #059669, #34d399);
+      color: #fff; font-family: var(--sans); font-size: 0.92rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; border: none;
+      box-shadow: 0 4px 20px rgba(52,211,153,0.4);
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-logo">🛒</div>
+      <div class="hdr-title">Nex<span>Shop</span></div>
+      <div class="hdr-pill">Register</div>
+    </div>
+    <div class="hdr-right" style="display:flex;align-items:center;gap:10px;">
+      <a class="nav-link" href="index.html">⚡ Home</a>
+      <a class="nav-link" href="login.html">Already registered? Login →</a>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="card">
+
+      <!-- FORM VIEW -->
+      <div id="form-view">
+        <div class="card-head">
+          <div class="card-icon">✦</div>
+          <div class="card-title">Create Account</div>
+          <div class="card-subtitle">Sign up to get started with NexShop</div>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label class="label">Full Name <span class="req">*</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" id="name" placeholder="John Doe" />
+            </div>
+            <div class="field-err" id="err-name">Name is required</div>
+          </div>
+          <div class="field">
+            <label class="label">Email Address <span class="req">*</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">✉</span>
+              <input type="email" id="email" placeholder="john@example.com" />
+            </div>
+            <div class="field-err" id="err-email">Valid email is required</div>
+          </div>
+          <div class="field">
+            <label class="label">Password <span class="req">*</span></label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="password" placeholder="Min 6 characters" />
+            </div>
+            <div class="field-err" id="err-password">Password must be at least 6 characters</div>
+          </div>
+          <button class="submit-btn" id="submit-btn" onclick="register()">✦ Create Account</button>
+          <div class="msg" id="msg"></div>
+        </div>
+        <div class="card-foot">
+          Already have an account? <a href="login.html">Sign in →</a>
+        </div>
+      </div>
+
+      <!-- SPINNER VIEW -->
+      <div id="step-spinner">
+        <div class="spin-ring-wrap">
+          <svg id="spin-svg" width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="46" fill="none" stroke="#2a1f4a" stroke-width="7"/>
+            <circle id="spin-arc" cx="55" cy="55" r="46" fill="none" stroke="#9d5ff5"
+              stroke-width="7" stroke-linecap="round" stroke-dasharray="80 209"/>
+          </svg>
+          <div class="spin-icon" id="spin-icon">⚡</div>
+        </div>
+        <div class="spin-title" id="spin-msg">Creating your account…</div>
+        <div class="spin-sub"   id="spin-sub">please wait</div>
+        <div class="spin-bar-track">
+          <div class="spin-bar-fill" id="spin-bar"></div>
+        </div>
+        <div class="spin-count" id="spin-count">10s remaining</div>
+        <button class="login-btn" id="login-btn" onclick="goLogin()">→ Go to Login</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    var API       = 'http://localhost:5000';
+    var SPIN_KEY  = 'nex_spinning';
+    var START_KEY = 'nex_start';
+    var TOTAL_MS  = 5000;
+
+    var MSGS = [
+      { msg: 'Creating your account…',           sub: 'please wait'             },
+      { msg: 'Saving your details…',              sub: 'almost there'            },
+      { msg: 'Encrypting your password…',         sub: 'keeping you safe'        },
+      { msg: 'Account created successfully! 🎉',  sub: 'welcome to NexShop'      },
+      { msg: 'Account created successfully! 🎉',  sub: 'taking you to login now' },
+    ];
+
+    /* ── helpers ── */
+    function goLogin() {
+      sessionStorage.removeItem(SPIN_KEY);
+      sessionStorage.removeItem(START_KEY);
+      var url = window.location.href.replace('register.html', 'login.html');
+      window.location.href = url;
+    }
+
+    function setErr(id, show, msg) {
+      var el  = document.getElementById('err-' + id);
+      var inp = document.getElementById(id);
+      el.style.display = show ? 'block' : 'none';
+      if (msg) el.textContent = msg;
+      inp.classList.toggle('err-input', show);
+    }
+
+    function showFormMsg(text, ok) {
+      var el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = 'msg show ' + (ok ? 'ok' : 'err');
+    }
+
+    /* ── run the spinner from a given start timestamp ── */
+    function runSpinner(startMs) {
+      document.getElementById('form-view').style.display = 'none';
+      document.getElementById('step-spinner').style.display = 'flex';
+
+      var svg    = document.getElementById('spin-svg');
+      var arc    = document.getElementById('spin-arc');
+      var icon   = document.getElementById('spin-icon');
+      var msgEl  = document.getElementById('spin-msg');
+      var subEl  = document.getElementById('spin-sub');
+      var barEl  = document.getElementById('spin-bar');
+      var cntEl  = document.getElementById('spin-count');
+      var btnEl  = document.getElementById('login-btn');
+
+      var angle    = 0;
+      var turned   = false;
+
+      /* rotate SVG with JS — never blocked by CSS */
+      var rotTimer = setInterval(function() {
+        angle = (angle + 5) % 360;
+        svg.style.transform = 'rotate(' + angle + 'deg)';
+      }, 16);
+
+      /* main tick — every 200ms for smooth bar */
+      var ticker = setInterval(function() {
+        var elapsed = Date.now() - startMs;
+        var pct     = Math.min((elapsed / TOTAL_MS) * 100, 100);
+        var secIdx  = Math.min(Math.floor(elapsed / 1000), MSGS.length - 1);
+        var left    = Math.max(Math.ceil((TOTAL_MS - elapsed) / 1000), 0);
+
+        /* messages */
+        msgEl.textContent = MSGS[secIdx].msg;
+        subEl.textContent = MSGS[secIdx].sub;
+
+        /* bar */
+        barEl.style.width = pct + '%';
+
+        /* countdown */
+        cntEl.textContent = left > 0 ? left + 's remaining' : '✓ done!';
+
+        /* turn green at 2.5s */
+        if (elapsed >= 2500 && !turned) {
+          turned = true;
+          icon.textContent  = '✓';
+          icon.style.color  = '#34d399';
+          icon.style.fontSize = '2.6rem';
+          arc.setAttribute('stroke', '#34d399');
+        }
+
+        /* done at 10s */
+        if (elapsed >= TOTAL_MS) {
+          clearInterval(ticker);
+          clearInterval(rotTimer);
+          svg.style.transform = 'rotate(0deg)';
+          btnEl.style.display = 'inline-block';
+          /* auto redirect after 2s */
+          setTimeout(goLogin, 2000);
+        }
+
+      }, 200);
+    }
+
+    /* ── on page load: resume if Live Server reloaded the page ── */
+    (function() {
+      var flag  = sessionStorage.getItem(SPIN_KEY);
+      var start = parseInt(sessionStorage.getItem(START_KEY) || '0', 10);
+      if (flag === '1' && start > 0) {
+        var elapsed = Date.now() - start;
+        if (elapsed < TOTAL_MS + 4000) {
+          runSpinner(start);   /* resume where we left off */
+        } else {
+          goLogin();           /* already done — just redirect */
+        }
+      }
+    })();
+
+    /* ── register ── */
+    async function register() {
+      var name     = document.getElementById('name').value.trim();
+      var email    = document.getElementById('email').value.trim();
+      var password = document.getElementById('password').value;
+
+      var ok = true;
+      if (!name)                         { setErr('name',     true,  'Name is required');          ok = false; } else setErr('name',     false);
+      if (!email || !email.includes('@')){ setErr('email',    true,  'Valid email is required');   ok = false; } else setErr('email',    false);
+      if (password.length < 6)           { setErr('password', true,  'Min 6 characters required'); ok = false; } else setErr('password', false);
+      if (!ok) return;
+
+      var btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Please wait…';
+
+      try {
+        var res  = await fetch(API + '/api/register', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ name: name, email: email, password: password })
+        });
+        var data = await res.json();
+
+        if (res.ok) {
+          var startMs = Date.now();
+          sessionStorage.setItem(SPIN_KEY,  '1');
+          sessionStorage.setItem(START_KEY, startMs.toString());
+          runSpinner(startMs);
+        } else {
+          showFormMsg('✕ ' + (data.error || 'Registration failed'), false);
+          btn.disabled = false;
+          btn.innerHTML = '✦ Create Account';
+        }
+      } catch(e) {
+        showFormMsg('✕ Cannot reach backend. Make sure node server.js is running.', false);
+        btn.disabled = false;
+        btn.innerHTML = '✦ Create Account';
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') register();
+    });
+  </script>
+</body>
+</html>
