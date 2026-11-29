@@ -5,7 +5,7 @@ const path    = require('path');
 const bcrypt  = require('bcrypt');
 
 const app       = express();
-const PORT      = 5000;
+const PORT = process.env.PORT || 5000;
 const MOCKS_FILE = path.join(__dirname, 'mocks.json');
 const USERS_FILE = path.join(__dirname, 'users.json');
 const SALT_ROUNDS = 10;
