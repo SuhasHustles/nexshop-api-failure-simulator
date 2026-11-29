@@ -12,5 +12,12 @@
     "email": "suhas53@gmail.com",
     "password": "$2b$10$vf5X.za05ii3L3fYN2pr.O5psAZvCclbIcHJyOOZHknetVskV/0qa",
     "createdAt": "2026-06-14T22:52:57.868Z"
+  },
+  {
+    "id": 1795948035524,
+    "name": "suhas",
+    "email": "suhas@gmail.com",
+    "password": "$2b$10$r2jN/jdQvfXcT8plS6YU5uzU0rqizZxqzCl5tZTrRtIBts4Tvld4W",
+    "createdAt": "2026-11-29T10:27:15.524Z"
   }
 ]

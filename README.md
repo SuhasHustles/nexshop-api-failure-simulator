@@ -20,6 +20,29 @@ The project has two parts:
 - **Activity log and analytics:** a persistent log and a dashboard with success/error counts and average response time (Chart.js).
 - **Project documentation pages:** formal test cases, UML/architecture diagrams, an agile sprint board, and a risk register with COCOMO estimation.
 
+## Screenshots
+
+### Login
+![Login page](docs/login.png)
+
+### API Failure Simulator (React)
+Create, toggle, test, export and import mock endpoints with custom status codes, delays and headers.
+
+![API Failure Simulator](docs/simulator.png)
+
+### NexShop client app
+A demo e-commerce client calling the mock endpoints, showing success, slow and failed responses with response times and an activity log.
+
+![NexShop client app](docs/client-app.png)
+
+### Analytics dashboard
+Success and error counts, average response time and live charts of every request made from the client app.
+
+![Analytics dashboard](docs/analytics.png)
+
+### Architecture
+![Three-tier architecture diagram](docs/architecture.png)
+
 ## Tech stack
 
 | Area | Technology |
@@ -81,8 +104,8 @@ The project has two parts:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/SuhasHustles/REPO_NAME.git
-cd REPO_NAME
+git clone https://github.com/SuhasHustles/nexshop-api-failure-simulator.git
+cd nexshop-api-failure-simulator
 ```
 
 ### 2. Start the backend (port 5000)
