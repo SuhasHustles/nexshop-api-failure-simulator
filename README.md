@@ -9,6 +9,16 @@ The project has two parts:
 1. **API Failure Simulator** — a React + Node.js tool to create and manage mock APIs.
 2. **NexShop Client App** — a demo e-commerce front end that calls those mock APIs.
 
+## Live demo
+
+| What | Link |
+| --- | --- |
+| NexShop site (register, client app, analytics, docs pages) | https://nexshop-kappa.vercel.app |
+| API Failure Simulator (React) | https://nexshop-simulator-two.vercel.app |
+| Backend API (Render) | https://nexshop-api-failure-simulator.onrender.com |
+
+> The backend runs on a free Render plan, so it sleeps when idle. The first request after a break can take up to a minute. Registered accounts and newly created mocks may reset when the server restarts.
+
 ## Features
 
 - **User accounts:** register and log in, with validation, duplicate-email checks and bcrypt password hashing. The session is kept in `sessionStorage`, and unauthenticated users are redirected to the login page.
