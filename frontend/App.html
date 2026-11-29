@@ -1125,7 +1125,7 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:5000';
+        const API_BASE = 'https://nexshop-api-failure-simulator.onrender.com';
         const LOG_KEY = 'nexshop_log';
         const STAT_KEY = 'nexshop_stats';
 
@@ -1147,7 +1147,7 @@
         // ── CO3: Live server stats polling every 5 seconds ──
         async function pollStats() {
             try {
-                const res = await fetch('http://localhost:5000/api/stats');
+                const res = await fetch('https://nexshop-api-failure-simulator.onrender.com/api/stats');
                 const data = await res.json();
                 const el = document.getElementById('hdr-uptime');
                 el.textContent = 'up ' + data.uptimeLabel;
