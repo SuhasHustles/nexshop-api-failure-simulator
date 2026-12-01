@@ -179,6 +179,20 @@ You can create your own in the simulator.
 | POST | `/api/mocks/import` | Import mocks from JSON |
 | GET | `/api/stats` | Live server statistics |
 
+## Deployment
+
+The project is deployed in three parts:
+
+| Part | Platform | Settings |
+| --- | --- | --- |
+| Backend (Express API) | Render | Root Directory `backend`, Build `npm install`, Start `node server.js` |
+| React simulator | Vercel | Root Directory `frontend`, preset *Create React App* |
+| HTML pages (NexShop client, analytics, docs) | Vercel | Root Directory `frontend`, preset *Other*, Output Directory `.` |
+
+Before deploying, the hard-coded `http://localhost:5000` in the frontend files is replaced with the Render backend URL, and `http://localhost:3000` with the simulator URL.
+
+The backend reads its port from `process.env.PORT`. On Render's free plan the server sleeps when idle, and the JSON data files reset when it restarts.
+
 ## Author
 
 **Suhas M N** — Software Engineering course project
