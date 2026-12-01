@@ -183,3 +183,10 @@ You can create your own in the simulator.
 
 **Suhas M N** — Software Engineering course project
 GitHub: [@SuhasHustles](https://github.com/SuhasHustles)
+## Future improvements
+
+- Store users and mocks in a database (for example MongoDB) instead of JSON files
+- Add JWT-based authentication
+- Add automated tests for the backend API
+- Let users import and share mock collections
+- Add a dark/light theme toggle
